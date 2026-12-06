@@ -1,0 +1,2093 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="oled-dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CanlıPiyasa — Reklamsız Anlık Piyasa Takip</title>
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="apple-touch-icon" href="/logo.png" />
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#0A0B0E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ==========================================================================
+       TEMALAR (Siyah, Beyaz, Gece Mavisi, Zümrüt Koyu)
+       ========================================================================== */
+    :root,
+    [data-theme="oled-dark"] {
+      --bg-outer: #050507;
+      --bg-app: #0A0B0E;
+      --bg-surface: #12141A;
+      --bg-surface-hover: #181B23;
+      --bg-elevated: #1A1D26;
+      --bg-chip: #161922;
+      --text-primary: #F3F5F8;
+      --text-secondary: #949BA8;
+      --text-muted: #5F6673;
+      --border-color: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --accent: #3B82F6;
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --up-color: #10B981;
+      --up-bg: rgba(16, 185, 129, 0.13);
+      --down-color: #F43F5E;
+      --down-bg: rgba(244, 63, 94, 0.13);
+      --live-color: #10B981;
+      --live-bg: rgba(16, 185, 129, 0.15);
+      --delay-color: #F59E0B;
+      --delay-bg: rgba(245, 158, 11, 0.15);
+      --shadow-card: 0 4px 16px rgba(0, 0, 0, 0.45);
+      --phone-bezel: #1C1F28;
+    }
+
+    [data-theme="pure-light"] {
+      --bg-outer: #E2E8F0;
+      --bg-app: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-surface-hover: #F1F5F9;
+      --bg-elevated: #FFFFFF;
+      --bg-chip: #EDF2F7;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --border-color: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --accent: #2563EB;
+      --accent-soft: rgba(37, 99, 235, 0.1);
+      --up-color: #059669;
+      --up-bg: rgba(5, 150, 105, 0.11);
+      --down-color: #E11D48;
+      --down-bg: rgba(225, 29, 72, 0.11);
+      --live-color: #059669;
+      --live-bg: rgba(5, 150, 105, 0.13);
+      --delay-color: #D97706;
+      --delay-bg: rgba(217, 119, 6, 0.13);
+      --shadow-card: 0 2px 10px rgba(15, 23, 42, 0.06);
+      --phone-bezel: #CBD5E1;
+    }
+
+    [data-theme="midnight-blue"] {
+      --bg-outer: #040914;
+      --bg-app: #0B1325;
+      --bg-surface: #111D35;
+      --bg-surface-hover: #162544;
+      --bg-elevated: #172747;
+      --bg-chip: #15223E;
+      --text-primary: #F0F6FF;
+      --text-secondary: #8DA2C0;
+      --text-muted: #586E8F;
+      --border-color: rgba(148, 184, 255, 0.1);
+      --border-strong: rgba(148, 184, 255, 0.2);
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --up-color: #34D399;
+      --up-bg: rgba(52, 211, 153, 0.14);
+      --down-color: #FB7185;
+      --down-bg: rgba(251, 113, 133, 0.14);
+      --live-color: #34D399;
+      --live-bg: rgba(52, 211, 153, 0.15);
+      --delay-color: #FBBF24;
+      --delay-bg: rgba(251, 191, 36, 0.15);
+      --shadow-card: 0 6px 20px rgba(2, 6, 23, 0.55);
+      --phone-bezel: #1E293B;
+    }
+
+    [data-theme="terminal-gold"] {
+      --bg-outer: #090806;
+      --bg-app: #11100C;
+      --bg-surface: #1A1813;
+      --bg-surface-hover: #24211A;
+      --bg-elevated: #26221A;
+      --bg-chip: #211E17;
+      --text-primary: #FBF7EE;
+      --text-secondary: #A89F8D;
+      --text-muted: #6E6658;
+      --border-color: rgba(245, 194, 73, 0.11);
+      --border-strong: rgba(245, 194, 73, 0.24);
+      --accent: #F59E0B;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --up-color: #22C55E;
+      --up-bg: rgba(34, 197, 94, 0.13);
+      --down-color: #EF4444;
+      --down-bg: rgba(239, 68, 68, 0.13);
+      --live-color: #22C55E;
+      --live-bg: rgba(34, 197, 94, 0.15);
+      --delay-color: #F59E0B;
+      --delay-bg: rgba(245, 158, 11, 0.16);
+      --shadow-card: 0 6px 20px rgba(0, 0, 0, 0.55);
+      --phone-bezel: #2B261D;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-outer);
+      color: var(--text-primary);
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    /* Masaüstünde Android Cihaz Çerçevesi + Üst Kontrol Barı */
+    .prototype-toolbar {
+      width: 100%;
+      max-width: 960px;
+      padding: 12px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .zero-ad-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 11px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border-strong);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .view-mode-btn {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-strong);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .view-mode-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* Android Telefon Simülatörü Kabuğu */
+    .phone-frame {
+      width: 100%;
+      max-width: 440px;
+      height: calc(100vh - 58px);
+      height: calc(100dvh - 58px);
+      max-height: 880px;
+      background: var(--bg-app);
+      border: 6px solid var(--phone-bezel);
+      border-radius: 36px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      margin-bottom: 10px;
+      transition: max-width 0.25s ease, border-radius 0.25s ease;
+    }
+
+    body.wide-mode .phone-frame {
+      max-width: 880px;
+      border-radius: 20px;
+      border-width: 2px;
+    }
+
+    @media (max-width: 500px) {
+      .prototype-toolbar {
+        display: none;
+      }
+      .phone-frame {
+        max-width: 100%;
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 100dvh;
+        max-height: 100dvh;
+        border: none;
+        border-radius: 0;
+        margin-bottom: 0;
+      }
+    }
+
+    /* Native Android APK / Standalone PWA Modunda Dış Çerçeveyi ve Simülatör Saatini Gizle */
+    body.native-app-mode .prototype-toolbar,
+    body.native-app-mode .android-status-bar {
+      display: none !important;
+    }
+
+    body.native-app-mode .phone-frame {
+      max-width: 100% !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      min-height: 100dvh !important;
+      max-height: 100dvh !important;
+      border: none !important;
+      border-radius: 0 !important;
+      margin: 0 !important;
+      box-shadow: none !important;
+    }
+
+    /* Android Durum Çubuğu (Status Bar) */
+    .android-status-bar {
+      height: 30px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+      user-select: none;
+    }
+
+    .status-icons {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bot-status-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      color: var(--up-color);
+      font-weight: 700;
+    }
+
+    .bot-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--up-color);
+    }
+
+    /* Uygulama Üst Başlığı */
+    .app-header {
+      padding: 8px 14px 6px;
+      background: var(--bg-app);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45));
+    }
+
+    .brand-titles h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.15;
+    }
+
+    .brand-subtitle {
+      font-size: 10px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 1px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      width: 31px;
+      height: 31px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .icon-btn:hover, .icon-btn:active {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .icon-btn.primary-action {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: transparent;
+      width: auto;
+      padding: 0 11px;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    /* Hızlı Bilgi Şeridi */
+    .quick-bar {
+      padding: 0 14px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
+    }
+
+    .legend-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .reorder-hint {
+      font-size: 10px;
+      color: var(--text-muted);
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* LIVE & 15 DK GECİKMELİ ROZETLERİ */
+    .feed-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 1.5px 5.5px;
+      border-radius: 5px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.25px;
+      text-transform: uppercase;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .feed-badge.live {
+      background: var(--live-bg);
+      color: var(--live-color);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+    }
+
+    .live-pulse-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--live-color);
+      box-shadow: 0 0 0 0 var(--live-color);
+      animation: pulseLive 1.6s infinite;
+    }
+
+    @keyframes pulseLive {
+      0% { transform: scale(0.95); opacity: 1; }
+      50% { transform: scale(1.25); opacity: 0.55; }
+      100% { transform: scale(0.95); opacity: 1; }
+    }
+
+    .feed-badge.delayed {
+      background: var(--delay-bg);
+      color: var(--delay-color);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    /* Kategori Filtre Sekmeleri */
+    .category-tabs {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .category-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-tab {
+      padding: 4.5px 10px;
+      border-radius: 999px;
+      background: var(--bg-chip);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .cat-tab.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    /* Ana İçerik Alanı (Sadece Enstrüman Listesi Kayar, Üst Başlık ve Alt Bar Sabit Kalır) */
+    .main-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      padding: 4px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    body.wide-mode .instrument-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .instrument-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    /* Enstrüman Kartı (Kompakt 10+ Kart Görünümü & Basılı Tutup Sıralama) */
+    .quote-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 6.5px 10px;
+      display: grid;
+      grid-template-columns: 18px 1.45fr 0.65fr 1.05fr;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-card);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.14s ease, box-shadow 0.14s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quote-card:hover {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .quote-card.dragging-card {
+      z-index: 30;
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
+      transform: scale(1.018);
+      opacity: 0.96;
+    }
+
+    .drag-grip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      cursor: grab;
+      height: 100%;
+      touch-action: none;
+      opacity: 0.65;
+      transition: color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .quote-card:hover .drag-grip,
+    .quote-card.dragging-card .drag-grip {
+      color: var(--accent);
+      opacity: 1;
+    }
+
+    /* Anlık fiyat değişiminde kart kenar flaşı */
+    .quote-card.flash-up {
+      border-color: var(--up-color);
+      box-shadow: 0 0 10px var(--up-bg);
+    }
+
+    .quote-card.flash-down {
+      border-color: var(--down-color);
+      box-shadow: 0 0 10px var(--down-bg);
+    }
+
+    .quote-info {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5px;
+      min-width: 0;
+    }
+
+    .quote-top-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: nowrap;
+    }
+
+    .quote-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .quote-bottom-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 9.8px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .quote-code {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+
+    .quote-spread {
+      font-size: 9.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Mini Sparkline Alanı */
+    .quote-chart {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+    }
+
+    .sparkline-svg {
+      width: 60px;
+      height: 20px;
+      overflow: visible;
+    }
+
+    /* Sağ Fiyat ve Yüzde Değişim Sütunu */
+    .quote-values {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .quote-price {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.35px;
+      white-space: nowrap;
+    }
+
+    .change-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1px 5.5px;
+      border-radius: 5px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.8px;
+      font-weight: 600;
+    }
+
+    .change-pill.up {
+      background: var(--up-bg);
+      color: var(--up-color);
+    }
+
+    .change-pill.down {
+      background: var(--down-bg);
+      color: var(--down-color);
+    }
+
+    .change-pill.neutral {
+      background: var(--bg-chip);
+      color: var(--text-secondary);
+    }
+
+    /* Boş Liste Durumu */
+    .empty-watchlist {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: 16px;
+      margin-top: 12px;
+    }
+
+    .empty-watchlist h3 {
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .empty-watchlist p {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+    }
+
+    /* Hızlı Dönüştürücü / Hesaplayıcı Kartı */
+    .converter-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .converter-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .converter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .conv-input, .conv-select {
+      width: 100%;
+      background: var(--bg-app);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 9px 10px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .conv-result {
+      background: var(--bg-chip);
+      padding: 10px 12px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .conv-result strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 15px;
+      color: var(--accent);
+    }
+
+    /* Alt Navigasyon Barı (Sabit & Kompakt Android Bottom Navigation) */
+    .bottom-nav {
+      height: 46px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      flex-shrink: 0;
+      position: relative;
+      z-index: 25;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 9.8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .nav-item svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .nav-item.active {
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
+       MODAL / BOTTOM SHEET (Enstrüman Ekle-Çıkar & Tema/Bot Ayarları)
+       ========================================================================== */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(3px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .sheet-backdrop.open {
+      display: flex;
+    }
+
+    .bottom-sheet {
+      width: 100%;
+      max-height: 85%;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .sheet-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .sheet-header h2 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .sheet-search-box {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .sheet-search-input {
+      width: 100%;
+      background: var(--bg-app);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .sheet-body {
+      padding: 12px 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .manage-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      gap: 10px;
+    }
+
+    .manage-item-left {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .manage-item-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .manage-item-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .manage-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .order-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-chip);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .order-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .toggle-btn {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.added {
+      background: var(--down-bg);
+      color: var(--down-color);
+      border-color: rgba(244, 63, 94, 0.25);
+    }
+
+    .toggle-btn.not-added {
+      background: var(--up-bg);
+      color: var(--up-color);
+      border-color: rgba(16, 185, 129, 0.25);
+    }
+
+    /* Detay &Tema Ayarları Kartları */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .theme-card {
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background: var(--bg-surface);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      color: var(--text-primary);
+    }
+
+    .theme-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .theme-swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.2);
+      flex-shrink: 0;
+    }
+
+    .detail-stat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .detail-stat-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .detail-stat-label {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .detail-stat-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    /* Tarihsel Grafik ve Getiri Sekmeleri (1G, 1H, 1A, 6A, YTD, 1Y) */
+    .history-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .range-tabs {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      background: var(--bg-app);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .range-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 6px 4px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .range-tab-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .history-chart-wrap {
+      width: 100%;
+      height: 150px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .history-svg {
+      width: 100%;
+      height: 145px;
+      overflow: visible;
+    }
+
+    .returns-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .return-chip {
+      background: var(--bg-app);
+      border: 1px solid var(--border-color);
+      border-radius: 9px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .return-chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .return-chip-label {
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .return-chip-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Masaüstü Prototip Kontrol Çubuğu -->
+  <div class="prototype-toolbar">
+    <div class="toolbar-left">
+      <span class="zero-ad-pill">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        %100 Reklamsız Android Prototipi
+      </span>
+      <span id="toolbarSyncText">Bot Bağlantısı Kuruluyor...</span>
+    </div>
+    <div class="toolbar-actions">
+      <button class="view-mode-btn" id="toggleWideBtn" onclick="toggleWideMode()">Geniş / Mobil Görünüm</button>
+      <button class="view-mode-btn" onclick="openSheet('manageSheet')">+ Enstrüman Ekle / Sil</button>
+      <button class="view-mode-btn" onclick="forceBotRefresh()">Şimdi Yenile</button>
+    </div>
+  </div>
+
+  <!-- Android Cihaz Çerçevesi -->
+  <div class="phone-frame">
+
+    <!-- Uygulama Başlığı -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-logo">
+          <img src="/logo.png" alt="CanlıPiyasa Logo" />
+        </div>
+        <div class="brand-titles">
+          <h1>CanlıPiyasa</h1>
+          <div class="brand-subtitle">
+            <span>Reklamsız</span> • <span id="lastUpdateClock">Son güncelleme: --:--:--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" title="Veriyi Şimdi Çek" onclick="forceBotRefresh()">
+          <svg id="refreshIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Durum İkonları Rehberi & Sıralama İpucu -->
+    <div class="quick-bar">
+      <div class="legend-badges">
+        <span class="feed-badge live" title="Gerçek zamanlı anlık veri akışı">
+          <span class="live-pulse-dot"></span> LIVE
+        </span>
+        <span class="feed-badge delayed" title="Borsa kuralları gereği 15 dakika gecikmeli veri">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          15 DK
+        </span>
+      </div>
+
+      <span class="reorder-hint" title="Sıralamayı değiştirmek için basılı tutup sürükleyin">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg>
+        Basılı tut & sırala
+      </span>
+    </div>
+
+    <!-- Kategori Sekmeleri -->
+    <div class="category-tabs" id="categoryTabs">
+      <button class="cat-tab active" data-cat="ALL" onclick="selectCategory('ALL')">Tümü</button>
+      <button class="cat-tab" data-cat="Emtia & Altın" onclick="selectCategory('Emtia & Altın')">Altın & Emtia</button>
+      <button class="cat-tab" data-cat="Döviz" onclick="selectCategory('Döviz')">Döviz</button>
+      <button class="cat-tab" data-cat="Endeks" onclick="selectCategory('Endeks')">Endeksler</button>
+      <button class="cat-tab" data-cat="Kripto" onclick="selectCategory('Kripto')">Kripto</button>
+    </div>
+
+    <!-- Ana Kaydırılabilir Liste -->
+    <main class="main-scroll">
+      <div class="instrument-list" id="watchlistContainer">
+        <!-- JS ile anlık doldurulur -->
+      </div>
+    </main>
+
+    <!-- Alt Navigasyon (Android) -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" id="navWatchlist" onclick="closeAllSheets()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <span>Piyasalar</span>
+      </button>
+      <button class="nav-item" id="navManage" onclick="openSheet('manageSheet')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span>Enstrümanlar</span>
+      </button>
+      <button class="nav-item" id="navSettings" onclick="openSheet('settingsSheet')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Temalar & Bot</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================================
+         1. ENSTRÜMAN EKLE / SİL / SIRALA BOTTOM SHEET
+         ======================================================================== -->
+    <div class="sheet-backdrop" id="manageSheet" onclick="if(event.target===this) closeAllSheets()">
+      <div class="bottom-sheet">
+        <div class="sheet-header">
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <h2 id="manageSheetTitle">Enstrüman Ekle / Çıkar</h2>
+            <span id="manageSheetSubtitle" style="font-size:11px; color:var(--text-secondary);">Kategori seçerek birimleri ekleyin veya çıkarın</span>
+          </div>
+          <button class="icon-btn" onclick="closeAllSheets()">✕</button>
+        </div>
+
+        <!-- Ekle/Çıkar Ekranı İçi Kategori Kırılım Sekmeleri -->
+        <div class="category-tabs" id="manageCategoryTabs" style="border-bottom: 1px solid var(--border-color); padding: 8px 16px;">
+          <button class="cat-tab active" data-manage-cat="Emtia & Altın" onclick="selectManageCategory('Emtia & Altın')">Altın & Emtia</button>
+          <button class="cat-tab" data-manage-cat="Döviz" onclick="selectManageCategory('Döviz')">Döviz</button>
+          <button class="cat-tab" data-manage-cat="Endeks" onclick="selectManageCategory('Endeks')">Endeksler</button>
+          <button class="cat-tab" data-manage-cat="Kripto" onclick="selectManageCategory('Kripto')">Kripto (Top 50)</button>
+          <button class="cat-tab" data-manage-cat="ALL" onclick="selectManageCategory('ALL')">Tümü</button>
+        </div>
+
+        <div class="sheet-search-box">
+          <input type="text" id="instrumentSearchInput" class="sheet-search-input" placeholder="Bu kategoride ara..." oninput="renderManageList()" />
+        </div>
+        <div class="sheet-body" id="manageListContainer">
+          <!-- JS ile doldurulur -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         2. TEMALAR VE VERİ BOTU BİLGİ SHEET
+         ======================================================================== -->
+    <div class="sheet-backdrop" id="settingsSheet" onclick="if(event.target===this) closeAllSheets()">
+      <div class="bottom-sheet">
+        <div class="sheet-header">
+          <h2>Temalar & Veri Botu Durumu</h2>
+          <button class="icon-btn" onclick="closeAllSheets()">✕</button>
+        </div>
+        <div class="sheet-body">
+          <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">Uygulama Teması Seçin</div>
+          <div class="theme-grid">
+            <button class="theme-card" data-theme-card="oled-dark" onclick="setTheme('oled-dark')">
+              <span class="theme-swatch" style="background:#0A0B0E;"></span>
+              <div>
+                <div style="font-size:13px; font-weight:700;">OLED Siyah</div>
+                <div style="font-size:10.5px; color:var(--text-secondary);">Pil dostu koyu</div>
+              </div>
+            </button>
+            <button class="theme-card" data-theme-card="pure-light" onclick="setTheme('pure-light')">
+              <span class="theme-swatch" style="background:#F8FAFC; border-color:#CBD5E1;"></span>
+              <div>
+                <div style="font-size:13px; font-weight:700;">Saf Beyaz</div>
+                <div style="font-size:10.5px; color:var(--text-secondary);">Gündüz yüksek kontrast</div>
+              </div>
+            </button>
+            <button class="theme-card" data-theme-card="midnight-blue" onclick="setTheme('midnight-blue')">
+              <span class="theme-swatch" style="background:#0B1325;"></span>
+              <div>
+                <div style="font-size:13px; font-weight:700;">Gece Mavisi</div>
+                <div style="font-size:10.5px; color:var(--text-secondary);">Bloomberg stili</div>
+              </div>
+            </button>
+            <button class="theme-card" data-theme-card="terminal-gold" onclick="setTheme('terminal-gold')">
+              <span class="theme-swatch" style="background:#1A1813;"></span>
+              <div>
+                <div style="font-size:13px; font-weight:700;">Altın Terminal</div>
+                <div style="font-size:10.5px; color:var(--text-secondary);">Sıcak kuyumcu teması</div>
+              </div>
+            </button>
+          </div>
+
+          <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-top:12px; margin-bottom:4px;">Veri Göstergeleri Açıklaması</div>
+          <div class="manage-item">
+            <div class="manage-item-left">
+              <div class="manage-item-title">
+                <span class="feed-badge live"><span class="live-pulse-dot"></span> LIVE</span>
+                <span>Gerçek Zamanlı Akış</span>
+              </div>
+              <div class="manage-item-sub">Ons Altın, Gram Altın, Dolar, Euro, Sterlin, DXY ve NASDAQ verileri anlık spot/vadeli piyasa akışından çekilir.</div>
+            </div>
+          </div>
+          <div class="manage-item">
+            <div class="manage-item-left">
+              <div class="manage-item-title">
+                <span class="feed-badge delayed">
+                  <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  15 DK GECİKMELİ
+                </span>
+                <span>Standart Borsa Yayını</span>
+              </div>
+              <div class="manage-item-sub">BIST 100 (XU100) ve Brent Petrol gibi açık kaynaklarda yasal olarak 15 dk gecikmeli yayınlanan enstrümanları belirtir.</div>
+            </div>
+          </div>
+
+          <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-top:12px; margin-bottom:4px;">Veri Toplayıcı Bot Durumu</div>
+          <div class="manage-item" id="botDiagnosticsBox">
+            <div class="manage-item-left">
+              <div class="manage-item-title">Çoklu Kaynak Birleştirici Bot</div>
+              <div class="manage-item-sub" id="botDiagText">Yahoo Finance + Serbest Piyasa API aktif.</div>
+            </div>
+            <button class="toggle-btn not-added" onclick="resetDefaultWatchlist()">Varsayılana Dön</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         3. ENSTRÜMAN DETAY SHEET (Karta Tıklanınca Açılır)
+         ======================================================================== -->
+    <div class="sheet-backdrop" id="detailSheet" onclick="if(event.target===this) closeAllSheets()">
+      <div class="bottom-sheet">
+        <div class="sheet-header">
+          <h2 id="detailTitle">Enstrüman Detayı</h2>
+          <button class="icon-btn" onclick="closeAllSheets()">✕</button>
+        </div>
+        <div class="sheet-body" id="detailBody">
+          <!-- JS ile doldurulur -->
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // ============================================================================
+    // UYGULAMA DURUMU (STATE) & LOCALSTORAGE YÖNETİMİ
+    // ============================================================================
+    const STORAGE_KEY_WATCHLIST = 'canlipiyasa_watchlist_v2';
+    const STORAGE_KEY_THEME = 'canlipiyasa_theme_v1';
+
+    let catalog = [];
+    let quotes = {};
+    let previousPrices = {};
+    let selectedCategory = 'ALL';
+    let selectedManageCategory = 'Emtia & Altın';
+    let watchlistIds = [];
+
+    // Kayıtlı temayı yükle
+    const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'oled-dark';
+    setTheme(savedTheme);
+
+    function setTheme(themeName) {
+      document.documentElement.setAttribute('data-theme', themeName);
+      localStorage.setItem(STORAGE_KEY_THEME, themeName);
+
+      document.querySelectorAll('.theme-card').forEach(card => {
+        card.classList.toggle('active', card.getAttribute('data-theme-card') === themeName);
+      });
+    }
+
+    function toggleWideMode() {
+      document.body.classList.toggle('wide-mode');
+    }
+
+    // Sayı formatlayıcı (Türkçe binlik ve ondalık gösterimi)
+    function formatNumber(val, decimals = 2) {
+      if (val === undefined || val === null || isNaN(val)) return '--';
+      return Number(val).toLocaleString('tr-TR', {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals
+      });
+    }
+
+    function formatPriceWithUnit(item) {
+      if (!item || !item.price) return '--';
+      const formatted = formatNumber(item.price, item.decimals);
+      if (!item.unit) return formatted;
+      return item.unitPos === 'prefix' ? `${item.unit}${formatted}` : `${formatted} ${item.unit}`;
+    }
+
+    // Rozet HTML üretici (LIVE veya 15 DK GECİKMELİ)
+    function renderFeedBadge(feedType) {
+      if (feedType === 'LIVE') {
+        return `<span class="feed-badge live" title="Gerçek Zamanlı Canlı Veri"><span class="live-pulse-dot"></span>LIVE</span>`;
+      }
+      return `<span class="feed-badge delayed" title="15 Dakika Gecikmeli Veri">
+        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        15 DK
+      </span>`;
+    }
+
+    // SVG Sparkline Çizici
+    function renderSparklineSVG(points, isUp) {
+      if (!points || points.length < 2) return '';
+      const min = Math.min(...points);
+      const max = Math.max(...points);
+      const range = max - min || 1;
+      const width = 74;
+      const height = 26;
+
+      const coords = points.map((val, idx) => {
+        const x = (idx / (points.length - 1)) * width;
+        const y = height - ((val - min) / range) * (height - 4) - 2;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+
+      const strokeColor = isUp ? 'var(--up-color)' : 'var(--down-color)';
+      return `
+        <svg class="sparkline-svg" viewBox="0 0 ${width} ${height}">
+          <polyline fill="none" stroke="${strokeColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${coords}" />
+        </svg>
+      `;
+    }
+
+    // ============================================================================
+    // VERİ BOTUNDAN ANLIK VERİ ÇEKME (TARAYICI DOĞRUDAN BOTU VEYA SUNUCU API)
+    // ============================================================================
+    const isDirectBotMode = window.location.protocol === 'file:' || Boolean(window.Capacitor) || new URLSearchParams(window.location.search).get('standalone_bot') === '1';
+
+    async function fetchJsonWithCorsFallback(targetUrl) {
+      try {
+        const r = await fetch(targetUrl);
+        if (r.ok) return await r.json();
+      } catch (e) {}
+      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
+      const pr = await fetch(proxyUrl);
+      if (!pr.ok) throw new Error('Fetch failed');
+      return await pr.json();
+    }
+
+    async function requestMarketPayload(force = false) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.getMarketJson === 'function') {
+        const raw = window.AndroidBridge.getMarketJson(force ? '1' : '0');
+        return JSON.parse(raw);
+      }
+      const url = force ? '/api/market?force=1' : '/api/market';
+      const res = await fetch(url);
+      return await res.json();
+    }
+
+    async function requestHistoryPayload(id) {
+      if (window.AndroidBridge && typeof window.AndroidBridge.getHistoryJson === 'function') {
+        const raw = window.AndroidBridge.getHistoryJson(id);
+        return JSON.parse(raw);
+      }
+      const res = await fetch(`/api/history?id=${encodeURIComponent(id)}`);
+      return await res.json();
+    }
+
+    async function fetchMarketFromBot(force = false) {
+      try {
+        const data = await requestMarketPayload(force);
+        if (!data.ok) return;
+
+        catalog = data.catalog || [];
+        quotes = data.quotes || {};
+
+        // İlk kez yükleniyorsa kullanıcının takip listesini başlat
+        if (watchlistIds.length === 0) {
+          const savedList = localStorage.getItem(STORAGE_KEY_WATCHLIST);
+          if (savedList) {
+            try {
+              const parsed = JSON.parse(savedList);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                watchlistIds = parsed;
+              }
+            } catch (e) {}
+          }
+          if (watchlistIds.length === 0) {
+            watchlistIds = catalog.filter(i => i.defaultSelected).map(i => i.id);
+            saveWatchlist();
+          }
+        }
+
+        // Saat ve durum bilgilerini güncelle
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        document.getElementById('lastUpdateClock').textContent = `Son: ${timeStr}`;
+        document.getElementById('toolbarSyncText').textContent = `Veri Botu Aktif • Tarama #${data.fetchCount} (${timeStr})`;
+        document.getElementById('botDiagText').textContent = `Tarama #${data.fetchCount} • Yahoo: ${data.sources?.yahoo?.ok ? 'Aktif' : 'Beklemede'} • Serbest Piyasa: ${data.sources?.truncgil?.ok ? 'Aktif' : 'Beklemede'} • Binance Top 50: ${data.sources?.binance?.ok ? 'Aktif' : 'Beklemede'}`;
+
+        renderWatchlist();
+      } catch (err) {
+        document.getElementById('toolbarSyncText').textContent = 'Bağlantı bekleniyor...';
+      }
+    }
+
+    async function forceBotRefresh() {
+      const icon = document.getElementById('refreshIcon');
+      if (icon) icon.style.transform = 'rotate(360deg)';
+      if (icon) icon.style.transition = 'transform 0.4s ease';
+      await fetchMarketFromBot(true);
+      setTimeout(() => {
+        if (icon) {
+          icon.style.transition = 'none';
+          icon.style.transform = 'none';
+        }
+      }, 450);
+    }
+
+    function saveWatchlist() {
+      localStorage.setItem(STORAGE_KEY_WATCHLIST, JSON.stringify(watchlistIds));
+    }
+
+    function resetDefaultWatchlist() {
+      watchlistIds = catalog.filter(i => i.defaultSelected).map(i => i.id);
+      saveWatchlist();
+      renderWatchlist();
+      renderManageList();
+      closeAllSheets();
+    }
+
+    // ============================================================================
+    // TAKİP LİSTESİNİ EKRANA ÇİZME
+    // ============================================================================
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('#categoryTabs .cat-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-cat') === cat);
+      });
+      renderWatchlist();
+    }
+
+    function selectManageCategory(cat) {
+      selectedManageCategory = cat;
+      document.querySelectorAll('#manageCategoryTabs .cat-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-manage-cat') === cat);
+      });
+      renderManageList();
+    }
+
+    // ============================================================================
+    // ANA EKRANDA BASILI TUTUP SÜRÜKLEYEREK SIRALAMA (LONG-PRESS & DRAG REORDER)
+    // ============================================================================
+    let dragState = {
+      active: false,
+      draggedId: null,
+      timer: null,
+      startX: 0,
+      startY: 0,
+      suppressClickUntil: 0
+    };
+
+    function handleCardClick(event, id) {
+      if (dragState.active || Date.now() < dragState.suppressClickUntil) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      openInstrumentDetail(id);
+    }
+
+    function onCardPointerDown(event, id, isGrip = false) {
+      // Sağ tık vb. hariç tut
+      if (event.button && event.button !== 0) return;
+
+      const card = event.currentTarget.closest('.quote-card');
+      if (!card) return;
+
+      dragState.startX = event.clientX;
+      dragState.startY = event.clientY;
+      dragState.draggedId = id;
+      clearTimeout(dragState.timer);
+
+      // Sol tutamaçtan (grip) tutulduysa anında (40ms), kartın gövdesine basılı tutulduysa 260ms sonra sıralama moduna geç
+      const holdDelay = isGrip ? 40 : 260;
+
+      dragState.timer = setTimeout(() => {
+        dragState.active = true;
+        card.classList.add('dragging-card');
+        if (navigator.vibrate) {
+          try { navigator.vibrate(25); } catch (e) {}
+        }
+      }, holdDelay);
+    }
+
+    function onGlobalPointerMove(event) {
+      if (!dragState.draggedId) return;
+
+      // Henüz basılı tutma süresi dolmadıysa ve kullanıcı sayfayı kaydırıyorsa iptal et
+      if (!dragState.active) {
+        const dx = Math.abs(event.clientX - dragState.startX);
+        const dy = Math.abs(event.clientY - dragState.startY);
+        if (dx > 8 || dy > 8) {
+          clearTimeout(dragState.timer);
+          dragState.draggedId = null;
+        }
+        return;
+      }
+
+      event.preventDefault();
+
+      // Parmağın / farenin altındaki hedef kartı bul
+      const elemBelow = document.elementFromPoint(event.clientX, event.clientY);
+      const targetCard = elemBelow ? elemBelow.closest('.quote-card') : null;
+      if (!targetCard) return;
+
+      const targetId = targetCard.getAttribute('data-id');
+      if (!targetId || targetId === dragState.draggedId) return;
+
+      const rect = targetCard.getBoundingClientRect();
+      const midY = rect.top + rect.height / 2;
+      const fromIdx = watchlistIds.indexOf(dragState.draggedId);
+      const toIdx = watchlistIds.indexOf(targetId);
+      if (fromIdx < 0 || toIdx < 0) return;
+
+      // Yukarı veya aşağı geçiş eşiği
+      if ((fromIdx < toIdx && event.clientY > midY - 4) ||
+          (fromIdx > toIdx && event.clientY < midY + 4)) {
+        watchlistIds.splice(fromIdx, 1);
+        const newTargetIdx = watchlistIds.indexOf(targetId);
+        const insertIdx = fromIdx < toIdx ? newTargetIdx + 1 : newTargetIdx;
+        watchlistIds.splice(insertIdx, 0, dragState.draggedId);
+        saveWatchlist();
+        renderWatchlist();
+      }
+    }
+
+    function onGlobalPointerUp() {
+      clearTimeout(dragState.timer);
+      if (dragState.active) {
+        dragState.suppressClickUntil = Date.now() + 280;
+        dragState.active = false;
+        dragState.draggedId = null;
+        document.querySelectorAll('.quote-card.dragging-card').forEach(el => el.classList.remove('dragging-card'));
+      } else {
+        dragState.draggedId = null;
+      }
+    }
+
+    window.addEventListener('pointermove', onGlobalPointerMove, { passive: false });
+    window.addEventListener('pointerup', onGlobalPointerUp);
+    window.addEventListener('pointercancel', onGlobalPointerUp);
+
+    function renderWatchlist() {
+      const container = document.getElementById('watchlistContainer');
+      if (!container) return;
+
+      const items = watchlistIds
+        .map(id => quotes[id])
+        .filter(item => item && (selectedCategory === 'ALL' || item.category === selectedCategory));
+
+      if (items.length === 0) {
+        const catLabel = CATEGORY_LABELS[selectedCategory] || selectedCategory;
+        container.innerHTML = `
+          <div class="empty-watchlist">
+            <h3>${catLabel} sekmesinde henüz seçili birim yok</h3>
+            <p>Bu kategorideki enstrümanlar arasından takip listenize ekleme yapmak için aşağıdaki butona dokunun.</p>
+            <button class="icon-btn primary-action" style="margin:0 auto;" onclick="openSheet('manageSheet')">+ ${catLabel} Ekle / Çıkar</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items.map(item => {
+        const isUp = item.changePercent >= 0;
+        const sign = item.changePercent > 0 ? '+' : '';
+        const changeClass = item.changePercent > 0 ? 'up' : (item.changePercent < 0 ? 'down' : 'neutral');
+
+        // Fiyat değişimi flaş kontrolü
+        const prevPrice = previousPrices[item.id];
+        let flashClass = '';
+        if (prevPrice !== undefined && prevPrice !== item.price && !dragState.active) {
+          flashClass = item.price > prevPrice ? 'flash-up' : 'flash-down';
+        }
+        previousPrices[item.id] = item.price;
+
+        const isDraggingThis = dragState.active && dragState.draggedId === item.id;
+        const dragClass = isDraggingThis ? 'dragging-card' : '';
+
+        const spreadInfo = (item.buyPrice && item.sellPrice && item.category !== 'Endeks')
+          ? `A: ${formatNumber(item.buyPrice, item.decimals)} • S: ${formatNumber(item.sellPrice, item.decimals)}`
+          : `G: ${formatNumber(item.dayLow, item.decimals)} - ${formatNumber(item.dayHigh, item.decimals)}`;
+
+        return `
+          <article class="quote-card ${flashClass} ${dragClass}" data-id="${item.id}"
+                   onpointerdown="onCardPointerDown(event, '${item.id}', false)"
+                   onclick="handleCardClick(event, '${item.id}')">
+            <div class="drag-grip" title="Basılı tutup sürükleyerek sıralayın"
+                 onpointerdown="event.stopPropagation(); onCardPointerDown(event, '${item.id}', true)">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                <circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/>
+                <circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/>
+                <circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/>
+              </svg>
+            </div>
+
+            <div class="quote-info">
+              <div class="quote-top-row">
+                <span class="quote-name">${item.name}</span>
+                ${renderFeedBadge(item.feedType)}
+              </div>
+              <div class="quote-bottom-row">
+                <span class="quote-code">${item.code}</span>
+                <span>•</span>
+                <span class="quote-spread">${spreadInfo}</span>
+              </div>
+            </div>
+
+            <div class="quote-chart">
+              ${renderSparklineSVG(item.sparkline, isUp)}
+            </div>
+
+            <div class="quote-values">
+              <div class="quote-price">${formatPriceWithUnit(item)}</div>
+              <div class="change-pill ${changeClass}">
+                <span>${isUp ? '▲' : '▼'}</span>
+                <span>${sign}%${formatNumber(item.changePercent, 2)}</span>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ============================================================================
+    // ENSTRÜMAN EKLE / SİL / SIRALA YÖNETİMİ
+    // ============================================================================
+    function toggleInstrumentInWatchlist(id) {
+      const idx = watchlistIds.indexOf(id);
+      if (idx >= 0) {
+        watchlistIds.splice(idx, 1);
+      } else {
+        watchlistIds.push(id);
+      }
+      saveWatchlist();
+      renderManageList();
+      renderWatchlist();
+    }
+
+    function moveInstrumentOrder(id, direction) {
+      const idx = watchlistIds.indexOf(id);
+      if (idx < 0) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= watchlistIds.length) return;
+      const temp = watchlistIds[idx];
+      watchlistIds[idx] = watchlistIds[targetIdx];
+      watchlistIds[targetIdx] = temp;
+      saveWatchlist();
+      renderManageList();
+      renderWatchlist();
+    }
+
+    const CATEGORY_LABELS = {
+      'ALL': 'Tümü (Tüm Enstrümanlar)',
+      'Emtia & Altın': 'Altın & Emtia',
+      'Döviz': 'Döviz',
+      'Endeks': 'Endeksler',
+      'Kripto': 'Top 50 Kripto Para'
+    };
+
+    function renderManageList() {
+      const container = document.getElementById('manageListContainer');
+      const query = (document.getElementById('instrumentSearchInput')?.value || '').trim().toLowerCase();
+
+      // Modal içindeki sekmelerin aktiflik durumunu ve her sekmedeki ekli sayısını güncelle
+      document.querySelectorAll('#manageCategoryTabs .cat-tab').forEach(btn => {
+        const tabCat = btn.getAttribute('data-manage-cat');
+        btn.classList.toggle('active', tabCat === selectedManageCategory);
+      });
+
+      // Başlığı modal içindeki seçili sekmeye göre güncelle
+      const catLabel = CATEGORY_LABELS[selectedManageCategory] || selectedManageCategory;
+      const titleEl = document.getElementById('manageSheetTitle');
+      const subEl = document.getElementById('manageSheetSubtitle');
+      const searchEl = document.getElementById('instrumentSearchInput');
+
+      // Sadece modal içinde seçili olan sekmedeki enstrümanları filtrele ("ALL" ise hepsi)
+      const categoryScopedCatalog = selectedManageCategory === 'ALL'
+        ? [...catalog]
+        : catalog.filter(item => item.category === selectedManageCategory);
+
+      const addedInCategoryCount = categoryScopedCatalog.filter(i => watchlistIds.includes(i.id)).length;
+
+      if (titleEl) {
+        titleEl.textContent = selectedManageCategory === 'ALL'
+          ? 'Enstrüman Ekle / Çıkar (Tümü)'
+          : `${catLabel} — Ekle / Çıkar`;
+      }
+      if (subEl) {
+        subEl.textContent = `Bu kırılımda toplam ${categoryScopedCatalog.length} birim var • ${addedInCategoryCount} tanesi listenizde ekli`;
+      }
+      if (searchEl) {
+        searchEl.placeholder = `${catLabel} içinde ara...`;
+      }
+
+      // Önce ekli olanları sırasıyla, sonra ekli olmayanları göster
+      const sortedCatalog = categoryScopedCatalog.sort((a, b) => {
+        const idxA = watchlistIds.indexOf(a.id);
+        const idxB = watchlistIds.indexOf(b.id);
+        if (idxA >= 0 && idxB >= 0) return idxA - idxB;
+        if (idxA >= 0) return -1;
+        if (idxB >= 0) return 1;
+        return 0;
+      });
+
+      const filtered = sortedCatalog.filter(item => {
+        if (!query) return true;
+        return item.name.toLowerCase().includes(query) ||
+               item.code.toLowerCase().includes(query) ||
+               item.category.toLowerCase().includes(query);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:24px 12px; color:var(--text-secondary); font-size:12.5px;">
+            Aramanızla eşleşen bir enstrüman bulunamadı.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isAdded = watchlistIds.includes(item.id);
+        const q = quotes[item.id] || item;
+        return `
+          <div class="manage-item">
+            <div class="manage-item-left">
+              <div class="manage-item-title">
+                <span>${item.name}</span>
+                ${renderFeedBadge(item.feedType)}
+              </div>
+              <div class="manage-item-sub">
+                ${item.code} • ${item.category} • <strong>${formatPriceWithUnit(q)}</strong>
+              </div>
+            </div>
+
+            <div class="manage-actions">
+              ${isAdded ? `
+                <button class="order-btn" title="Yukarı Taşı" onclick="moveInstrumentOrder('${item.id}', -1)">↑</button>
+                <button class="order-btn" title="Aşağı Taşı" onclick="moveInstrumentOrder('${item.id}', 1)">↓</button>
+              ` : ''}
+              <button class="toggle-btn ${isAdded ? 'added' : 'not-added'}" onclick="toggleInstrumentInWatchlist('${item.id}')">
+                ${isAdded ? 'Çıkar' : '+ Ekle'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ============================================================================
+    // ENSTRÜMAN DETAY GÖRÜNÜMÜ (1G, 1H, 1A, 6A, YTD, 1Y GETİRİ VE GRAFİKLER)
+    // ============================================================================
+    const RANGE_META = [
+      { key: '1D', shortLabel: '1G', fullLabel: 'Son 1 Gün' },
+      { key: '1W', shortLabel: '1H', fullLabel: 'Son 1 Hafta' },
+      { key: '1M', shortLabel: '1A', fullLabel: 'Son 1 Ay' },
+      { key: '6M', shortLabel: '6A', fullLabel: 'Son 6 Ay' },
+      { key: 'YTD', shortLabel: 'YTD', fullLabel: 'Yılbaşından Bu Yana' },
+      { key: '1Y', shortLabel: '1Y', fullLabel: 'Son 1 Yıl' }
+    ];
+
+    let currentDetailId = null;
+    let currentDetailHistory = null;
+    let currentDetailRange = '1D';
+
+    function renderHistoryChartSVG(points, isUp, unit, unitPos, decimals) {
+      if (!points || points.length < 2) {
+        return `<div style="font-size:12px; color:var(--text-secondary);">Grafik verisi hazırlanıyor...</div>`;
+      }
+      const vals = points.map(p => p.v);
+      const min = Math.min(...vals);
+      const max = Math.max(...vals);
+      const range = max - min || 1;
+      const width = 340;
+      const height = 135;
+      const padTop = 16;
+      const padBottom = 18;
+      const usableH = height - padTop - padBottom;
+
+      const coords = points.map((p, idx) => {
+        const x = (idx / (points.length - 1)) * width;
+        const y = padTop + usableH - ((p.v - min) / range) * usableH;
+        return { x, y };
+      });
+
+      const linePoints = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+      const areaPoints = `0,${height - padBottom} ${linePoints} ${width},${height - padBottom}`;
+      const strokeColor = isUp ? 'var(--up-color)' : 'var(--down-color)';
+      const gradId = isUp ? 'histGradUp' : 'histGradDown';
+
+      const fmtPrice = (val) => {
+        const f = formatNumber(val, decimals);
+        if (!unit) return f;
+        return unitPos === 'prefix' ? `${unit}${f}` : `${f} ${unit}`;
+      };
+
+      const startDateStr = new Date(points[0].t).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short' });
+      const endDateStr = new Date(points[points.length - 1].t).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+      return `
+        <svg class="history-svg" viewBox="0 0 ${width} ${height}">
+          <defs>
+            <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.32" />
+              <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0" />
+            </linearGradient>
+          </defs>
+          <!-- Kılavuz çizgileri -->
+          <line x1="0" y1="${padTop}" x2="${width}" y2="${padTop}" stroke="var(--border-color)" stroke-dasharray="3 3" stroke-width="1" />
+          <line x1="0" y1="${height - padBottom}" x2="${width}" y2="${height - padBottom}" stroke="var(--border-color)" stroke-dasharray="3 3" stroke-width="1" />
+          <!-- Alan dolgusu ve ana eğri -->
+          <polygon points="${areaPoints}" fill="url(#${gradId})" />
+          <polyline fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="${linePoints}" />
+          <!-- Son nokta vurgusu -->
+          <circle cx="${coords[coords.length - 1].x.toFixed(1)}" cy="${coords[coords.length - 1].y.toFixed(1)}" r="3.5" fill="${strokeColor}" />
+          <!-- Etiketler -->
+          <text x="2" y="${padTop - 4}" fill="var(--text-secondary)" font-size="9.5" font-family="JetBrains Mono, monospace">Yüksek: ${fmtPrice(max)}</text>
+          <text x="2" y="${height - 3}" fill="var(--text-secondary)" font-size="9.5" font-family="JetBrains Mono, monospace">Düşük: ${fmtPrice(min)}</text>
+          <text x="${width - 2}" y="${padTop - 4}" text-anchor="end" fill="var(--text-muted)" font-size="9">${startDateStr} → ${endDateStr}</text>
+        </svg>
+      `;
+    }
+
+    function selectDetailRange(rangeKey) {
+      currentDetailRange = rangeKey;
+      renderDetailHistorySection();
+    }
+
+    function renderDetailHistorySection() {
+      const container = document.getElementById('detailHistorySection');
+      if (!container || !currentDetailId) return;
+      const item = quotes[currentDetailId];
+      if (!item) return;
+
+      if (!currentDetailHistory) {
+        container.innerHTML = `
+          <div class="history-card">
+            <div style="font-size:12px; color:var(--text-secondary); text-align:center; padding:32px 0;">
+              Tarihsel getiri ve grafik verileri yükleniyor...
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const activeRangeObj = currentDetailHistory[currentDetailRange] || currentDetailHistory['1D'];
+      const activeMeta = RANGE_META.find(m => m.key === currentDetailRange) || RANGE_META[0];
+      const isUp = (activeRangeObj?.changePercent || 0) >= 0;
+      const sign = (activeRangeObj?.changePercent || 0) > 0 ? '+' : '';
+
+      container.innerHTML = `
+        <div class="history-card">
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <span style="font-size:12px; font-weight:700; color:var(--text-secondary);">${activeMeta.fullLabel} Performansı</span>
+            <span class="change-pill ${isUp ? 'up' : 'down'}" style="font-size:11.5px;">
+              ${isUp ? '▲' : '▼'} ${sign}${formatNumber(activeRangeObj.change, item.decimals)} (${sign}%${formatNumber(activeRangeObj.changePercent, 2)})
+            </span>
+          </div>
+
+          <!-- Periyot Seçim Sekmeleri -->
+          <div class="range-tabs">
+            ${RANGE_META.map(m => `
+              <button class="range-tab-btn ${m.key === currentDetailRange ? 'active' : ''}" onclick="selectDetailRange('${m.key}')">
+                ${m.shortLabel}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- SVG Tarihsel Alan Grafiği -->
+          <div class="history-chart-wrap">
+            ${renderHistoryChartSVG(activeRangeObj.points, isUp, item.unit, item.unitPos, item.decimals)}
+          </div>
+
+          <!-- 6 Periyodun Toplu Getiri Özeti Kartları -->
+          <div style="font-size:11px; font-weight:700; color:var(--text-secondary); margin-top:2px;">Dönemsel Getiri Özeti (Grafik İçin Dokunun)</div>
+          <div class="returns-grid">
+            ${RANGE_META.map(m => {
+              const rData = currentDetailHistory[m.key];
+              const pct = rData ? rData.changePercent : 0;
+              const rUp = pct >= 0;
+              const rSign = pct > 0 ? '+' : '';
+              const colorStyle = pct > 0 ? 'var(--up-color)' : (pct < 0 ? 'var(--down-color)' : 'var(--text-secondary)');
+              return `
+                <div class="return-chip ${m.key === currentDetailRange ? 'active' : ''}" onclick="selectDetailRange('${m.key}')">
+                  <span class="return-chip-label">${m.fullLabel}</span>
+                  <span class="return-chip-val" style="color:${colorStyle};">
+                    ${rUp ? '▲' : '▼'} ${rSign}%${formatNumber(pct, 2)}
+                  </span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    async function openInstrumentDetail(id) {
+      const item = quotes[id];
+      if (!item) return;
+      currentDetailId = id;
+      currentDetailHistory = null;
+      currentDetailRange = '1D';
+
+      const isUp = item.changePercent >= 0;
+      const sign = item.changePercent > 0 ? '+' : '';
+
+      document.getElementById('detailTitle').textContent = `${item.name} (${item.code})`;
+      document.getElementById('detailBody').innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; background:var(--bg-surface); padding:14px; border-radius:12px; border:1px solid var(--border-color);">
+          <div>
+            <div style="font-size:11px; color:var(--text-secondary); margin-bottom:4px;">Anlık Son Fiyat</div>
+            <div style="font-family:'JetBrains Mono',monospace; font-size:24px; font-weight:800;">${formatPriceWithUnit(item)}</div>
+          </div>
+          <div style="text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+            ${renderFeedBadge(item.feedType)}
+            <span class="change-pill ${isUp ? 'up' : 'down'}">
+              ${isUp ? '▲' : '▼'} ${sign}${formatNumber(item.change, item.decimals)} (${sign}%${formatNumber(item.changePercent, 2)})
+            </span>
+          </div>
+        </div>
+
+        <!-- Tarihsel Grafik & Getiriler Alanı (1G, 1H, 1A, 6A, YTD, 1Y) -->
+        <div id="detailHistorySection"></div>
+
+        <div class="detail-stat-grid">
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Alış Fiyatı</div>
+            <div class="detail-stat-val">${formatNumber(item.buyPrice, item.decimals)} ${item.unit}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Satış Fiyatı</div>
+            <div class="detail-stat-val">${formatNumber(item.sellPrice, item.decimals)} ${item.unit}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Gün İçi En Düşük</div>
+            <div class="detail-stat-val">${formatNumber(item.dayLow, item.decimals)} ${item.unit}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Gün İçi En Yüksek</div>
+            <div class="detail-stat-val">${formatNumber(item.dayHigh, item.decimals)} ${item.unit}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Önceki Kapanış</div>
+            <div class="detail-stat-val">${formatNumber(item.prevClose, item.decimals)} ${item.unit}</div>
+          </div>
+          <div class="detail-stat-box">
+            <div class="detail-stat-label">Veri Akış Tipi</div>
+            <div class="detail-stat-val" style="font-size:12px;">${item.feedType === 'LIVE' ? 'Gerçek Zamanlı (LIVE)' : '15 Dk Gecikmeli'}</div>
+          </div>
+        </div>
+
+        <div style="background:var(--bg-surface); border:1px solid var(--border-color); border-radius:10px; padding:10px 12px; font-size:11.5px; color:var(--text-secondary);">
+          <strong>Veri Kaynağı Notu:</strong> ${item.feedNote}
+        </div>
+      `;
+
+      openSheet('detailSheet');
+      renderDetailHistorySection();
+
+      try {
+        const data = await requestHistoryPayload(id);
+        if (data.ok && currentDetailId === id) {
+          currentDetailHistory = data.ranges;
+          renderDetailHistorySection();
+        }
+      } catch (err) {}
+    }
+
+    // ============================================================================
+    // SHEET (MODAL) KONTROLLERİ
+    // ============================================================================
+    function openSheet(sheetId) {
+      closeAllSheets();
+      if (sheetId === 'manageSheet') {
+        // Ana ekranda spesifik bir sekme seçiliyse modal da o sekmeyle açılsın; "Tümü" seçiliyse ilk kırılım olan "Altın & Emtia" ile açılsın
+        selectedManageCategory = (selectedCategory && selectedCategory !== 'ALL') ? selectedCategory : 'Emtia & Altın';
+        const searchInput = document.getElementById('instrumentSearchInput');
+        if (searchInput) searchInput.value = '';
+        renderManageList();
+        document.getElementById('navManage').classList.add('active');
+        document.getElementById('navWatchlist').classList.remove('active');
+      } else if (sheetId === 'settingsSheet') {
+        document.getElementById('navSettings').classList.add('active');
+        document.getElementById('navWatchlist').classList.remove('active');
+      }
+      document.getElementById(sheetId)?.classList.add('open');
+    }
+
+    function closeAllSheets() {
+      document.querySelectorAll('.sheet-backdrop').forEach(el => el.classList.remove('open'));
+      document.getElementById('navWatchlist').classList.add('active');
+      document.getElementById('navManage').classList.remove('active');
+      document.getElementById('navSettings').classList.remove('active');
+    }
+
+    // ============================================================================
+    // BAŞLATMA, NATIVE ANDROID / PWA ALGILAMA VE PERİYODİK YENİLEME
+    // ============================================================================
+    (function detectNativeOrStandaloneMode() {
+      const params = new URLSearchParams(window.location.search);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const isAndroidBridge = Boolean(window.AndroidBridge) || params.get('native') === '1';
+      if (isStandalone || isAndroidBridge) {
+        document.body.classList.add('native-app-mode');
+      }
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+    })();
+
+    fetchMarketFromBot(false);
+    setInterval(() => {
+      fetchMarketFromBot(false);
+    }, 4000);
+  </script>
+</body>
+</html>
