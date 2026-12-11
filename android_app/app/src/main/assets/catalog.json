@@ -11,7 +11,9 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "COMEX Gerçek Zamanlı Vadeli/Spot Akışı",
-    "defaultSelected": true
+    "defaultSelected": true,
+    "tvSymbol": "TVC:GOLD",
+    "dovizKey": "ons"
   },
   {
     "id": "GRAM_ALTIN",
@@ -30,7 +32,8 @@
     "truncgilKey": "GRA",
     "feedType": "LIVE",
     "feedNote": "Anlık Ons × Dolar/TL Hesaplamalı Canlı Kur",
-    "defaultSelected": true
+    "defaultSelected": true,
+    "dovizKey": "gram-altin"
   },
   {
     "id": "USD_TRY",
@@ -44,7 +47,9 @@
     "truncgilKey": "USD",
     "feedType": "LIVE",
     "feedNote": "Bankalararası Forex Canlı Akış",
-    "defaultSelected": true
+    "defaultSelected": true,
+    "tvSymbol": "FX_IDC:USDTRY",
+    "dovizKey": "USD"
   },
   {
     "id": "EUR_TRY",
@@ -58,7 +63,9 @@
     "truncgilKey": "EUR",
     "feedType": "LIVE",
     "feedNote": "Bankalararası Forex Canlı Akış",
-    "defaultSelected": true
+    "defaultSelected": true,
+    "tvSymbol": "FX_IDC:EURTRY",
+    "dovizKey": "EUR"
   },
   {
     "id": "GBP_TRY",
@@ -72,7 +79,9 @@
     "truncgilKey": "GBP",
     "feedType": "LIVE",
     "feedNote": "Bankalararası Forex Canlı Akış",
-    "defaultSelected": true
+    "defaultSelected": true,
+    "tvSymbol": "FX_IDC:GBPTRY",
+    "dovizKey": "GBP"
   },
   {
     "id": "DXY",
@@ -86,7 +95,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "ICE Gerçek Zamanlı Endeks Akışı",
-    "defaultSelected": true
+    "defaultSelected": true,
+    "tvSymbol": "TVC:DXY"
   },
   {
     "id": "NASDAQ",
@@ -100,7 +110,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "NASDAQ Global Endeks Akışı",
-    "defaultSelected": true
+    "defaultSelected": true,
+    "tvSymbol": "NASDAQ:IXIC"
   },
   {
     "id": "BIST100",
@@ -114,7 +125,9 @@
     "truncgilKey": "XU100",
     "feedType": "DELAYED_15M",
     "feedNote": "Borsa İstanbul 15 Dk Gecikmeli Standart Yayın",
-    "defaultSelected": true
+    "defaultSelected": true,
+    "tvSymbol": "BIST:XU100",
+    "dovizKey": "XU100"
   },
   {
     "id": "CEYREK_ALTIN",
@@ -133,7 +146,8 @@
     "truncgilKey": "CEYREKALTIN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa Canlı Kur",
-    "defaultSelected": true
+    "defaultSelected": true,
+    "dovizKey": "ceyrek-altin"
   },
   {
     "id": "YARIM_ALTIN",
@@ -152,7 +166,8 @@
     "truncgilKey": "YARIMALTIN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa Canlı Kur",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "yarim-altin"
   },
   {
     "id": "TAM_ALTIN",
@@ -171,7 +186,8 @@
     "truncgilKey": "TAMALTIN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa Canlı Kur",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "tam-altin"
   },
   {
     "id": "CUMHURIYET_ALTINI",
@@ -190,7 +206,8 @@
     "truncgilKey": "CUMHURIYETALTINI",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa Canlı Kur",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "cumhuriyet-altini"
   },
   {
     "id": "ONS_GUMUS",
@@ -204,7 +221,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "COMEX Gerçek Zamanlı Gümüş",
-    "defaultSelected": true
+    "defaultSelected": true,
+    "tvSymbol": "TVC:SILVER"
   },
   {
     "id": "GRAM_GUMUS",
@@ -223,7 +241,8 @@
     "truncgilKey": "GUMUS",
     "feedType": "LIVE",
     "feedNote": "Anlık Gümüş TL Hesaplamalı Kur",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "gumus"
   },
   {
     "id": "BRENT",
@@ -237,7 +256,9 @@
     "truncgilKey": "BRENT",
     "feedType": "DELAYED_15M",
     "feedNote": "ICE 15 Dk Gecikmeli Vadeli Kontrat",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "TVC:UKOIL",
+    "dovizKey": "BRENT"
   },
   {
     "id": "SP500",
@@ -251,7 +272,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "ABD S&P 500 Gerçek Zamanlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "SP:SPX"
   },
   {
     "id": "HAS_ALTIN",
@@ -270,7 +292,8 @@
     "truncgilKey": "HAS",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa Canlı Has Altın Kuru",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "gram-has-altin"
   },
   {
     "id": "ATA_ALTIN",
@@ -289,7 +312,8 @@
     "truncgilKey": "ATAALTIN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa Canlı Kur",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "ata-altin"
   },
   {
     "id": "RESAT_ALTIN",
@@ -308,7 +332,8 @@
     "truncgilKey": "RESATALTIN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa Canlı Kur",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "resat-altin"
   },
   {
     "id": "HAMIT_ALTIN",
@@ -327,7 +352,8 @@
     "truncgilKey": "HAMITALTIN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa Canlı Kur",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "hamit-altin"
   },
   {
     "id": "GREMSE_ALTIN",
@@ -346,7 +372,8 @@
     "truncgilKey": "GREMSEALTIN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa Canlı Kur",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "gremse-altin"
   },
   {
     "id": "IKIBUCUK_ALTIN",
@@ -365,7 +392,8 @@
     "truncgilKey": "IKIBUCUKALTIN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa Canlı Kur",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "ikibucuk-altin"
   },
   {
     "id": "BESLI_ALTIN",
@@ -384,7 +412,8 @@
     "truncgilKey": "BESLIALTIN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa Canlı Kur",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "besli-altin"
   },
   {
     "id": "ALTIN_22_AYAR",
@@ -403,7 +432,8 @@
     "truncgilKey": "YIA",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa 22 Ayar Gram Kuru",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "22-ayar-bilezik"
   },
   {
     "id": "ALTIN_18_AYAR",
@@ -422,7 +452,8 @@
     "truncgilKey": "18AYARALTIN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa 18 Ayar Gram Kuru",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "18-ayar-altin"
   },
   {
     "id": "ALTIN_14_AYAR",
@@ -441,7 +472,8 @@
     "truncgilKey": "14AYARALTIN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa 14 Ayar Gram Kuru",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "14-ayar-altin"
   },
   {
     "id": "ONS_PLATIN",
@@ -455,7 +487,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "NYMEX Gerçek Zamanlı Platin Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "TVC:PLATINUM"
   },
   {
     "id": "GRAM_PLATIN",
@@ -474,7 +507,8 @@
     "truncgilKey": "GPL",
     "feedType": "LIVE",
     "feedNote": "Anlık Ons Platin × Dolar/TL Hesaplamalı Kur",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "gram-platin"
   },
   {
     "id": "ONS_PALADYUM",
@@ -488,7 +522,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "NYMEX Gerçek Zamanlı Paladyum Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "TVC:PALLADIUM"
   },
   {
     "id": "GRAM_PALADYUM",
@@ -507,7 +542,8 @@
     "truncgilKey": "PAL",
     "feedType": "LIVE",
     "feedNote": "Anlık Ons Paladyum × Dolar/TL Hesaplamalı Kur",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "dovizKey": "gram-paladyum"
   },
   {
     "id": "WTI_PETROL",
@@ -521,7 +557,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "NYMEX Ham Petrol Vadeli Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "TVC:USOIL"
   },
   {
     "id": "DOGALGAZ",
@@ -535,7 +572,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "NYMEX Doğalgaz Vadeli Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "NYMEX:NG1!"
   },
   {
     "id": "BENZIN_RBOB",
@@ -549,7 +587,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "NYMEX Enerji Vadeli Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "NYMEX:RB1!"
   },
   {
     "id": "KALORIFER_YAKITI",
@@ -563,7 +602,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "NYMEX Enerji Vadeli Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "NYMEX:HO1!"
   },
   {
     "id": "BAKIR",
@@ -577,7 +617,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "COMEX Endüstriyel Metal Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "COMEX:HG1!"
   },
   {
     "id": "ALUMINYUM",
@@ -591,7 +632,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "COMEX Alüminyum Vadeli Kontratı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "COMEX:ALI1!"
   },
   {
     "id": "BUGDAY",
@@ -605,7 +647,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "CBOT Tarım Emtia Vadeli Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "CBOT:ZW1!"
   },
   {
     "id": "MISIR",
@@ -619,7 +662,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "CBOT Tarım Emtia Vadeli Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "CBOT:ZC1!"
   },
   {
     "id": "SOYA_FASULYESI",
@@ -633,7 +677,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "CBOT Tarım Emtia Vadeli Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "CBOT:ZS1!"
   },
   {
     "id": "KAHVE",
@@ -647,7 +692,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "ICE Tarım Emtia Vadeli Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "ICEUS:KC1!"
   },
   {
     "id": "KAKAO",
@@ -661,7 +707,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "ICE Tarım Emtia Vadeli Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "ICEUS:CC1!"
   },
   {
     "id": "SEKER",
@@ -675,7 +722,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "ICE Tarım Emtia Vadeli Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "ICEUS:SB1!"
   },
   {
     "id": "PAMUK",
@@ -689,7 +737,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "ICE Tarım Emtia Vadeli Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "ICEUS:CT1!"
   },
   {
     "id": "BIST30",
@@ -703,7 +752,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Borsa İstanbul 15 Dk Gecikmeli Standart Yayın",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "BIST:XU030"
   },
   {
     "id": "BIST_BANKA",
@@ -717,7 +767,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Borsa İstanbul 15 Dk Gecikmeli Standart Yayın",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "BIST:XBANK"
   },
   {
     "id": "BIST_SINAI",
@@ -759,7 +810,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "ABD Dow Jones Gerçek Zamanlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "DJ:DJI"
   },
   {
     "id": "NASDAQ_100",
@@ -773,7 +825,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "NASDAQ 100 Teknoloji Endeksi Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "NASDAQ:NDX"
   },
   {
     "id": "RUSSELL_2000",
@@ -787,7 +840,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "ABD Russell 2000 Küçük Ölçekli Şirketler Endeksi",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "TVC:RUT"
   },
   {
     "id": "VIX",
@@ -801,7 +855,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "CBOE Volatilite Endeksi Akışı",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "TVC:VIX"
   },
   {
     "id": "DAX40",
@@ -815,7 +870,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "XETRA Frankfurt 15 Dk Gecikmeli Endeks",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "XETR:DAX"
   },
   {
     "id": "FTSE100",
@@ -829,7 +885,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Londra Borsası FTSE 100 Endeksi",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "TVC:UKX"
   },
   {
     "id": "CAC40",
@@ -843,7 +900,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Euronext Paris 15 Dk Gecikmeli Endeks",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "EURONEXT:PX1"
   },
   {
     "id": "EURO_STOXX50",
@@ -857,7 +915,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Euro Bölgesi Mavi Çip Endeksi",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "TVC:SX5E"
   },
   {
     "id": "IBEX35",
@@ -871,7 +930,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Madrid Borsası 15 Dk Gecikmeli Endeks",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "BME:IBC"
   },
   {
     "id": "FTSE_MIB",
@@ -899,7 +959,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Euronext Amsterdam Endeksi",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "EURONEXT:AEX"
   },
   {
     "id": "SMI_ISVICRE",
@@ -913,7 +974,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "SIX İsviçre Borsası Endeksi",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "SIX:SMI"
   },
   {
     "id": "NIKKEI225",
@@ -927,7 +989,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Tokyo Borsası Nikkei 225 Endeksi",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "TVC:NI225"
   },
   {
     "id": "HANG_SENG",
@@ -941,7 +1004,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Hong Kong Borsası Hang Seng Endeksi",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "TVC:HSI"
   },
   {
     "id": "SSE_SHANGHAI",
@@ -955,7 +1019,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Şanghay Borsası Bileşik Endeksi",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "SSE:000001"
   },
   {
     "id": "KOSPI",
@@ -969,7 +1034,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Seul Borsası KOSPI Endeksi",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "KRX:KOSPI"
   },
   {
     "id": "SENSEX",
@@ -983,7 +1049,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Bombay Borsası SENSEX Endeksi",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "BSE:SENSEX"
   },
   {
     "id": "NIFTY50",
@@ -997,7 +1064,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Hindistan Ulusal Borsası Nifty 50",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "NSE:NIFTY"
   },
   {
     "id": "ASX200",
@@ -1039,7 +1107,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Toronto Borsası Bileşik Endeksi",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "TSX:TSX"
   },
   {
     "id": "BOVESPA",
@@ -1053,7 +1122,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Sao Paulo Borsası IBOVESPA Endeksi",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "BMFBOVESPA:IBOV"
   },
   {
     "id": "IPC_MEKSIKA",
@@ -1067,7 +1137,8 @@
     "truncgilKey": null,
     "feedType": "DELAYED_15M",
     "feedNote": "Meksika Borsası Ana Endeksi",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "BMV:ME"
   },
   {
     "id": "CHF_TRY",
@@ -1081,7 +1152,9 @@
     "truncgilKey": "CHF",
     "feedType": "LIVE",
     "feedNote": "Bankalararası Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:CHFTRY",
+    "dovizKey": "CHF"
   },
   {
     "id": "CAD_TRY",
@@ -1096,7 +1169,9 @@
     "truncgilKey": "CAD",
     "feedType": "LIVE",
     "feedNote": "Bankalararası Forex Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:CADTRY",
+    "dovizKey": "CAD"
   },
   {
     "id": "AUD_TRY",
@@ -1111,7 +1186,9 @@
     "truncgilKey": "AUD",
     "feedType": "LIVE",
     "feedNote": "Bankalararası Forex Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:AUDTRY",
+    "dovizKey": "AUD"
   },
   {
     "id": "JPY_TRY",
@@ -1126,7 +1203,9 @@
     "truncgilKey": "JPY",
     "feedType": "LIVE",
     "feedNote": "Bankalararası Forex Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:JPYTRY",
+    "dovizKey": "JPY"
   },
   {
     "id": "SAR_TRY",
@@ -1141,7 +1220,9 @@
     "truncgilKey": "SAR",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDSAR",
+    "dovizKey": "SAR"
   },
   {
     "id": "AED_TRY",
@@ -1156,7 +1237,9 @@
     "truncgilKey": "AED",
     "feedType": "LIVE",
     "feedNote": "Bankalararası Forex Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:AEDTRY",
+    "dovizKey": "AED"
   },
   {
     "id": "KWD_TRY",
@@ -1171,7 +1254,9 @@
     "truncgilKey": "KWD",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDKWD",
+    "dovizKey": "KWD"
   },
   {
     "id": "QAR_TRY",
@@ -1186,7 +1271,9 @@
     "truncgilKey": "QAR",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDQAR",
+    "dovizKey": "QAR"
   },
   {
     "id": "BHD_TRY",
@@ -1201,7 +1288,9 @@
     "truncgilKey": "BHD",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDBHD",
+    "dovizKey": "BHD"
   },
   {
     "id": "OMR_TRY",
@@ -1216,7 +1305,9 @@
     "truncgilKey": "OMR",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDOMR",
+    "dovizKey": "OMR"
   },
   {
     "id": "AZN_TRY",
@@ -1231,7 +1322,9 @@
     "truncgilKey": "AZN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDAZN",
+    "dovizKey": "AZN"
   },
   {
     "id": "RUB_TRY",
@@ -1246,7 +1339,9 @@
     "truncgilKey": "RUB",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDRUB",
+    "dovizKey": "RUB"
   },
   {
     "id": "CNY_TRY",
@@ -1261,7 +1356,9 @@
     "truncgilKey": "CNY",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:CNYTRY",
+    "dovizKey": "CNY"
   },
   {
     "id": "SEK_TRY",
@@ -1276,7 +1373,9 @@
     "truncgilKey": "SEK",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDSEK",
+    "dovizKey": "SEK"
   },
   {
     "id": "NOK_TRY",
@@ -1291,7 +1390,9 @@
     "truncgilKey": "NOK",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDNOK",
+    "dovizKey": "NOK"
   },
   {
     "id": "DKK_TRY",
@@ -1306,7 +1407,9 @@
     "truncgilKey": "DKK",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDDKK",
+    "dovizKey": "DKK"
   },
   {
     "id": "BGN_TRY",
@@ -1324,7 +1427,9 @@
     "truncgilKey": "BGN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDBGN",
+    "dovizKey": "BGN"
   },
   {
     "id": "RON_TRY",
@@ -1339,7 +1444,9 @@
     "truncgilKey": "RON",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDRON",
+    "dovizKey": "RON"
   },
   {
     "id": "PLN_TRY",
@@ -1354,7 +1461,9 @@
     "truncgilKey": "PLN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDPLN",
+    "dovizKey": "PLN"
   },
   {
     "id": "CZK_TRY",
@@ -1369,7 +1478,9 @@
     "truncgilKey": "CZK",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDCZK",
+    "dovizKey": "CZK"
   },
   {
     "id": "HUF_TRY",
@@ -1384,7 +1495,9 @@
     "truncgilKey": "HUF",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDHUF",
+    "dovizKey": "HUF"
   },
   {
     "id": "SGD_TRY",
@@ -1399,7 +1512,9 @@
     "truncgilKey": "SGD",
     "feedType": "LIVE",
     "feedNote": "Bankalararası Forex Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:SGDTRY",
+    "dovizKey": "SGD"
   },
   {
     "id": "NZD_TRY",
@@ -1414,7 +1529,9 @@
     "truncgilKey": "NZD",
     "feedType": "LIVE",
     "feedNote": "Bankalararası Forex Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:NZDTRY",
+    "dovizKey": "NZD"
   },
   {
     "id": "HKD_TRY",
@@ -1429,7 +1546,9 @@
     "truncgilKey": "HKD",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDHKD",
+    "dovizKey": "HKD"
   },
   {
     "id": "KRW_TRY",
@@ -1444,7 +1563,9 @@
     "truncgilKey": "KRW",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDKRW",
+    "dovizKey": "KRW"
   },
   {
     "id": "INR_TRY",
@@ -1459,7 +1580,9 @@
     "truncgilKey": "INR",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDINR",
+    "dovizKey": "INR"
   },
   {
     "id": "ZAR_TRY",
@@ -1474,7 +1597,9 @@
     "truncgilKey": "ZAR",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:ZARTRY",
+    "dovizKey": "ZAR"
   },
   {
     "id": "MXN_TRY",
@@ -1489,7 +1614,9 @@
     "truncgilKey": "MXN",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:MXNTRY",
+    "dovizKey": "MXN"
   },
   {
     "id": "BRL_TRY",
@@ -1504,7 +1631,9 @@
     "truncgilKey": "BRL",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDBRL",
+    "dovizKey": "BRL"
   },
   {
     "id": "EGP_TRY",
@@ -1519,7 +1648,9 @@
     "truncgilKey": "EGP",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDEGP",
+    "dovizKey": "EGP"
   },
   {
     "id": "ILS_TRY",
@@ -1534,7 +1665,9 @@
     "truncgilKey": "ILS",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDILS",
+    "dovizKey": "ILS"
   },
   {
     "id": "GEL_TRY",
@@ -1549,7 +1682,9 @@
     "truncgilKey": "GEL",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDGEL",
+    "dovizKey": "GEL"
   },
   {
     "id": "KZT_TRY",
@@ -1564,7 +1699,9 @@
     "truncgilKey": "KZT",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDKZT",
+    "dovizKey": "KZT"
   },
   {
     "id": "UAH_TRY",
@@ -1579,7 +1716,9 @@
     "truncgilKey": "UAH",
     "feedType": "LIVE",
     "feedNote": "Serbest Piyasa & Forex Çapraz Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvCrossSymbol": "FX_IDC:USDUAH",
+    "dovizKey": "UAH"
   },
   {
     "id": "EUR_USD",
@@ -1593,7 +1732,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "Küresel Forex Majör Parite Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:EURUSD"
   },
   {
     "id": "GBP_USD",
@@ -1607,7 +1747,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "Küresel Forex Majör Parite Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:GBPUSD"
   },
   {
     "id": "USD_JPY",
@@ -1621,7 +1762,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "Küresel Forex Majör Parite Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:USDJPY"
   },
   {
     "id": "USD_CHF",
@@ -1635,7 +1777,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "Küresel Forex Majör Parite Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:USDCHF"
   },
   {
     "id": "USD_CAD",
@@ -1649,7 +1792,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "Küresel Forex Majör Parite Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:USDCAD"
   },
   {
     "id": "AUD_USD",
@@ -1663,7 +1807,8 @@
     "truncgilKey": null,
     "feedType": "LIVE",
     "feedNote": "Küresel Forex Majör Parite Canlı Akış",
-    "defaultSelected": false
+    "defaultSelected": false,
+    "tvSymbol": "FX_IDC:AUDUSD"
   },
   {
     "id": "BTC_USD",
@@ -1675,9 +1820,11 @@
     "decimals": 2,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "BTCUSDT",
+    "tvSymbol": "OKX:BTCUSDT",
+    "cmcSymbol": "BTC",
+    "okxInstId": "BTC-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": true
   },
   {
@@ -1690,9 +1837,11 @@
     "decimals": 2,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "ETHUSDT",
+    "tvSymbol": "OKX:ETHUSDT",
+    "cmcSymbol": "ETH",
+    "okxInstId": "ETH-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": true
   },
   {
@@ -1705,9 +1854,11 @@
     "decimals": 2,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "BNBUSDT",
+    "tvSymbol": "OKX:BNBUSDT",
+    "cmcSymbol": "BNB",
+    "okxInstId": "BNB-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1720,9 +1871,11 @@
     "decimals": 2,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "SOLUSDT",
+    "tvSymbol": "OKX:SOLUSDT",
+    "cmcSymbol": "SOL",
+    "okxInstId": "SOL-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1735,9 +1888,11 @@
     "decimals": 4,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "XRPUSDT",
+    "tvSymbol": "OKX:XRPUSDT",
+    "cmcSymbol": "XRP",
+    "okxInstId": "XRP-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1750,9 +1905,11 @@
     "decimals": 5,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "DOGEUSDT",
+    "tvSymbol": "OKX:DOGEUSDT",
+    "cmcSymbol": "DOGE",
+    "okxInstId": "DOGE-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1765,9 +1922,11 @@
     "decimals": 4,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "ADAUSDT",
+    "tvSymbol": "OKX:ADAUSDT",
+    "cmcSymbol": "ADA",
+    "okxInstId": "ADA-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1780,9 +1939,11 @@
     "decimals": 4,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "TRXUSDT",
+    "tvSymbol": "OKX:TRXUSDT",
+    "cmcSymbol": "TRX",
+    "okxInstId": "TRX-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1795,9 +1956,11 @@
     "decimals": 2,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "AVAXUSDT",
+    "tvSymbol": "OKX:AVAXUSDT",
+    "cmcSymbol": "AVAX",
+    "okxInstId": "AVAX-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1810,9 +1973,11 @@
     "decimals": 8,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "SHIBUSDT",
+    "tvSymbol": "OKX:SHIBUSDT",
+    "cmcSymbol": "SHIB",
+    "okxInstId": "SHIB-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1825,9 +1990,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "TONUSDT",
+    "tvSymbol": "BINANCE:TONUSDT",
+    "cmcSymbol": "GRAM",
+    "okxInstId": "TON-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1840,9 +2007,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "LINKUSDT",
+    "tvSymbol": "OKX:LINKUSDT",
+    "cmcSymbol": "LINK",
+    "okxInstId": "LINK-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1855,9 +2024,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "DOTUSDT",
+    "tvSymbol": "OKX:DOTUSDT",
+    "cmcSymbol": "DOT",
+    "okxInstId": "DOT-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1870,9 +2041,11 @@
     "decimals": 2,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "BCHUSDT",
+    "tvSymbol": "OKX:BCHUSDT",
+    "cmcSymbol": "BCH",
+    "okxInstId": "BCH-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1885,9 +2058,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "NEARUSDT",
+    "tvSymbol": "OKX:NEARUSDT",
+    "cmcSymbol": "NEAR",
+    "okxInstId": "NEAR-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1900,9 +2075,11 @@
     "decimals": 2,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "LTCUSDT",
+    "tvSymbol": "OKX:LTCUSDT",
+    "cmcSymbol": "LTC",
+    "okxInstId": "LTC-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1915,9 +2092,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "UNIUSDT",
+    "tvSymbol": "OKX:UNIUSDT",
+    "cmcSymbol": "UNI",
+    "okxInstId": "UNI-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1930,9 +2109,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "ICPUSDT",
+    "tvSymbol": "OKX:ICPUSDT",
+    "cmcSymbol": "ICP",
+    "okxInstId": "ICP-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1945,9 +2126,11 @@
     "decimals": 8,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "PEPEUSDT",
+    "tvSymbol": "OKX:PEPEUSDT",
+    "cmcSymbol": "PEPE",
+    "okxInstId": "PEPE-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1960,9 +2143,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "APTUSDT",
+    "tvSymbol": "OKX:APTUSDT",
+    "cmcSymbol": "APT",
+    "okxInstId": "APT-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1975,9 +2160,11 @@
     "decimals": 4,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "FETUSDT",
+    "tvSymbol": "OKX:FETUSDT",
+    "cmcSymbol": "FET",
+    "okxInstId": "FET-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -1990,9 +2177,11 @@
     "decimals": 2,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "ETCUSDT",
+    "tvSymbol": "OKX:ETCUSDT",
+    "cmcSymbol": "ETC",
+    "okxInstId": "ETC-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2005,9 +2194,11 @@
     "decimals": 4,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "XLMUSDT",
+    "tvSymbol": "OKX:XLMUSDT",
+    "cmcSymbol": "XLM",
+    "okxInstId": "XLM-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2020,9 +2211,11 @@
     "decimals": 4,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "SUIUSDT",
+    "tvSymbol": "OKX:SUIUSDT",
+    "cmcSymbol": "SUI",
+    "okxInstId": "SUI-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2035,9 +2228,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "STXUSDT",
+    "tvSymbol": "OKX:STXUSDT",
+    "cmcSymbol": "STX",
+    "okxInstId": "STX-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2050,9 +2245,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "IMXUSDT",
+    "tvSymbol": "OKX:IMXUSDT",
+    "cmcSymbol": "IMX",
+    "okxInstId": "IMX-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2065,9 +2262,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "FILUSDT",
+    "tvSymbol": "OKX:FILUSDT",
+    "cmcSymbol": "FIL",
+    "okxInstId": "FIL-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2080,9 +2279,11 @@
     "decimals": 5,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "HBARUSDT",
+    "tvSymbol": "OKX:HBARUSDT",
+    "cmcSymbol": "HBAR",
+    "okxInstId": "HBAR-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2095,9 +2296,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "ATOMUSDT",
+    "tvSymbol": "OKX:ATOMUSDT",
+    "cmcSymbol": "ATOM",
+    "okxInstId": "ATOM-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2110,9 +2313,11 @@
     "decimals": 4,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "ARBUSDT",
+    "tvSymbol": "OKX:ARBUSDT",
+    "cmcSymbol": "ARB",
+    "okxInstId": "ARB-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2125,9 +2330,11 @@
     "decimals": 5,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "VETUSDT",
+    "tvSymbol": "BINANCE:VETUSDT",
+    "cmcSymbol": "VET",
+    "okxInstId": "VET-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2140,9 +2347,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "RENDERUSDT",
+    "tvSymbol": "OKX:RENDERUSDT",
+    "cmcSymbol": "RENDER",
+    "okxInstId": "RENDER-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2155,9 +2364,11 @@
     "decimals": 4,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "WIFUSDT",
+    "tvSymbol": "OKX:WIFUSDT",
+    "cmcSymbol": "WIF",
+    "okxInstId": "WIF-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2170,9 +2381,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "OPUSDT",
+    "tvSymbol": "OKX:OPUSDT",
+    "cmcSymbol": "OP",
+    "okxInstId": "OP-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2185,9 +2398,11 @@
     "decimals": 2,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "INJUSDT",
+    "tvSymbol": "OKX:INJUSDT",
+    "cmcSymbol": "INJ",
+    "okxInstId": "INJ-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2200,9 +2415,11 @@
     "decimals": 2,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "AAVEUSDT",
+    "tvSymbol": "OKX:AAVEUSDT",
+    "cmcSymbol": "AAVE",
+    "okxInstId": "AAVE-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2215,9 +2432,11 @@
     "decimals": 4,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "GRTUSDT",
+    "tvSymbol": "OKX:GRTUSDT",
+    "cmcSymbol": "GRT",
+    "okxInstId": "GRT-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2230,9 +2449,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "THETAUSDT",
+    "tvSymbol": "OKX:THETAUSDT",
+    "cmcSymbol": "THETA",
+    "okxInstId": "THETA-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2245,9 +2466,11 @@
     "decimals": 8,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "BONKUSDT",
+    "tvSymbol": "OKX:BONKUSDT",
+    "cmcSymbol": "BONK",
+    "okxInstId": "BONK-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2260,9 +2483,11 @@
     "decimals": 7,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "FLOKIUSDT",
+    "tvSymbol": "OKX:FLOKIUSDT",
+    "cmcSymbol": "FLOKI",
+    "okxInstId": "FLOKI-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2275,9 +2500,11 @@
     "decimals": 4,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "ALGOUSDT",
+    "tvSymbol": "OKX:ALGOUSDT",
+    "cmcSymbol": "ALGO",
+    "okxInstId": "ALGO-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2290,9 +2517,11 @@
     "decimals": 4,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "SEIUSDT",
+    "tvSymbol": "OKX:SEIUSDT",
+    "cmcSymbol": "SEI",
+    "okxInstId": "SEI-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2305,9 +2534,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "TIAUSDT",
+    "tvSymbol": "OKX:TIAUSDT",
+    "cmcSymbol": "TIA",
+    "okxInstId": "TIA-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2320,9 +2551,11 @@
     "decimals": 2,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "TAOUSDT",
+    "tvSymbol": "OKX:TAOUSDT",
+    "cmcSymbol": "TAO",
+    "okxInstId": "TAO-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2335,9 +2568,11 @@
     "decimals": 4,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "ENAUSDT",
+    "tvSymbol": "OKX:ENAUSDT",
+    "cmcSymbol": "ENA",
+    "okxInstId": "ENA-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2350,9 +2585,11 @@
     "decimals": 4,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "JUPUSDT",
+    "tvSymbol": "OKX:JUPUSDT",
+    "cmcSymbol": "JUP",
+    "okxInstId": "JUP-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2365,9 +2602,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "WLDUSDT",
+    "tvSymbol": "OKX:WLDUSDT",
+    "cmcSymbol": "WLD",
+    "okxInstId": "WLD-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2380,9 +2619,11 @@
     "decimals": 4,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "PYTHUSDT",
+    "tvSymbol": "OKX:PYTHUSDT",
+    "cmcSymbol": "PYTH",
+    "okxInstId": "PYTH-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2395,9 +2636,11 @@
     "decimals": 3,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "RUNEUSDT",
+    "tvSymbol": "BINANCE:RUNEUSDT",
+    "cmcSymbol": "RUNE",
+    "okxInstId": "RUNE-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   },
   {
@@ -2410,9 +2653,11 @@
     "decimals": 5,
     "yahooSymbol": null,
     "truncgilKey": null,
-    "binanceSymbol": "GALAUSDT",
+    "tvSymbol": "OKX:GALAUSDT",
+    "cmcSymbol": "GALA",
+    "okxInstId": "GALA-USDT",
     "feedType": "LIVE",
-    "feedNote": "Binance 7/24 Gerçek Zamanlı Spot Akışı",
+    "feedNote": "TradingView • CoinMarketCap • OKX 7/24 Canlı Akış",
     "defaultSelected": false
   }
 ]

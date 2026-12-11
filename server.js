@@ -1684,22 +1684,201 @@ const INSTRUMENT_CATALOG = [
     feedNote: 'Küresel Forex Majör Parite Canlı Akış',
     defaultSelected: false
   },
-  ...TOP_50_CRYPTOS.map((c) => ({
-    id: c.id,
-    code: c.code,
-    name: c.name,
-    category: 'Kripto',
-    unit: '$',
-    unitPos: 'prefix',
-    decimals: c.decimals,
-    yahooSymbol: null,
-    truncgilKey: null,
-    binanceSymbol: c.binanceSymbol,
-    feedType: 'LIVE',
-    feedNote: 'Binance 7/24 Gerçek Zamanlı Spot Akışı',
-    defaultSelected: c.defaultSelected
-  }))
+  ...TOP_50_CRYPTOS.map((c) => {
+    const base = c.binanceSymbol.replace(/USDT$/, '');
+    const tvOverride = (base === 'TON' || base === 'VET' || base === 'RUNE')
+      ? `BINANCE:${c.binanceSymbol}`
+      : `OKX:${c.binanceSymbol}`;
+    const cmcOverride = base === 'TON' ? 'GRAM' : base;
+    return {
+      id: c.id,
+      code: c.code,
+      name: c.name,
+      category: 'Kripto',
+      unit: '$',
+      unitPos: 'prefix',
+      decimals: c.decimals,
+      yahooSymbol: null,
+      truncgilKey: null,
+      tvSymbol: tvOverride,
+      cmcSymbol: cmcOverride,
+      okxInstId: `${base}-USDT`,
+      feedType: 'LIVE',
+      feedNote: 'TradingView • CoinMarketCap • OKX 7/24 Canlı Akış',
+      defaultSelected: c.defaultSelected
+    };
+  })
 ];
+
+// TradingView Global Scanner & Doviz.com Öncelikli Sembol Eşleştirmeleri
+// (FX_IDC = Google Finance ile birebir aynı kaynak, TVC = Spot Ons/Endeks, Doviz.com = TR Serbest Piyasa)
+const TV_SYMBOL_MAP = {
+  ONS_ALTIN: 'TVC:GOLD',
+  ONS_GUMUS: 'TVC:SILVER',
+  ONS_PLATIN: 'TVC:PLATINUM',
+  ONS_PALADYUM: 'TVC:PALLADIUM',
+  BRENT: 'TVC:UKOIL',
+  WTI_PETROL: 'TVC:USOIL',
+  DOGALGAZ: 'NYMEX:NG1!',
+  BENZIN_RBOB: 'NYMEX:RB1!',
+  KALORIFER_YAKITI: 'NYMEX:HO1!',
+  BAKIR: 'COMEX:HG1!',
+  ALUMINYUM: 'COMEX:ALI1!',
+  BUGDAY: 'CBOT:ZW1!',
+  MISIR: 'CBOT:ZC1!',
+  SOYA_FASULYESI: 'CBOT:ZS1!',
+  KAHVE: 'ICEUS:KC1!',
+  KAKAO: 'ICEUS:CC1!',
+  SEKER: 'ICEUS:SB1!',
+  PAMUK: 'ICEUS:CT1!',
+  DXY: 'TVC:DXY',
+  NASDAQ: 'NASDAQ:IXIC',
+  NASDAQ_100: 'NASDAQ:NDX',
+  SP500: 'SP:SPX',
+  DOW_JONES: 'DJ:DJI',
+  RUSSELL_2000: 'TVC:RUT',
+  VIX: 'TVC:VIX',
+  BIST100: 'BIST:XU100',
+  BIST30: 'BIST:XU030',
+  BIST_BANKA: 'BIST:XBANK',
+  DAX40: 'XETR:DAX',
+  FTSE100: 'TVC:UKX',
+  CAC40: 'EURONEXT:PX1',
+  EURO_STOXX50: 'TVC:SX5E',
+  IBEX35: 'BME:IBC',
+  AEX_HOLLANDA: 'EURONEXT:AEX',
+  SMI_ISVICRE: 'SIX:SMI',
+  NIKKEI225: 'TVC:NI225',
+  HANG_SENG: 'TVC:HSI',
+  SSE_SHANGHAI: 'SSE:000001',
+  KOSPI: 'KRX:KOSPI',
+  SENSEX: 'BSE:SENSEX',
+  NIFTY50: 'NSE:NIFTY',
+  TSX_KANADA: 'TSX:TSX',
+  BOVESPA: 'BMFBOVESPA:IBOV',
+  IPC_MEKSIKA: 'BMV:ME',
+  USD_TRY: 'FX_IDC:USDTRY',
+  EUR_TRY: 'FX_IDC:EURTRY',
+  GBP_TRY: 'FX_IDC:GBPTRY',
+  CHF_TRY: 'FX_IDC:CHFTRY',
+  CAD_TRY: 'FX_IDC:CADTRY',
+  AUD_TRY: 'FX_IDC:AUDTRY',
+  JPY_TRY: 'FX_IDC:JPYTRY',
+  AED_TRY: 'FX_IDC:AEDTRY',
+  CNY_TRY: 'FX_IDC:CNYTRY',
+  SGD_TRY: 'FX_IDC:SGDTRY',
+  NZD_TRY: 'FX_IDC:NZDTRY',
+  ZAR_TRY: 'FX_IDC:ZARTRY',
+  MXN_TRY: 'FX_IDC:MXNTRY',
+  EUR_USD: 'FX_IDC:EURUSD',
+  GBP_USD: 'FX_IDC:GBPUSD',
+  USD_JPY: 'FX_IDC:USDJPY',
+  USD_CHF: 'FX_IDC:USDCHF',
+  USD_CAD: 'FX_IDC:USDCAD',
+  AUD_USD: 'FX_IDC:AUDUSD'
+};
+
+const TV_CROSS_MAP = {
+  SAR_TRY: 'FX_IDC:USDSAR',
+  KWD_TRY: 'FX_IDC:USDKWD',
+  QAR_TRY: 'FX_IDC:USDQAR',
+  BHD_TRY: 'FX_IDC:USDBHD',
+  OMR_TRY: 'FX_IDC:USDOMR',
+  AZN_TRY: 'FX_IDC:USDAZN',
+  RUB_TRY: 'FX_IDC:USDRUB',
+  SEK_TRY: 'FX_IDC:USDSEK',
+  NOK_TRY: 'FX_IDC:USDNOK',
+  DKK_TRY: 'FX_IDC:USDDKK',
+  BGN_TRY: 'FX_IDC:USDBGN',
+  RON_TRY: 'FX_IDC:USDRON',
+  PLN_TRY: 'FX_IDC:USDPLN',
+  CZK_TRY: 'FX_IDC:USDCZK',
+  HUF_TRY: 'FX_IDC:USDHUF',
+  HKD_TRY: 'FX_IDC:USDHKD',
+  KRW_TRY: 'FX_IDC:USDKRW',
+  INR_TRY: 'FX_IDC:USDINR',
+  BRL_TRY: 'FX_IDC:USDBRL',
+  EGP_TRY: 'FX_IDC:USDEGP',
+  ILS_TRY: 'FX_IDC:USDILS',
+  GEL_TRY: 'FX_IDC:USDGEL',
+  KZT_TRY: 'FX_IDC:USDKZT',
+  UAH_TRY: 'FX_IDC:USDUAH'
+};
+
+const DOVIZ_COM_MAP = {
+  // Altın, Gümüş, Platin, Paladyum (altin.doviz.com — Alış/Satış/% Değişim birebir)
+  GRAM_ALTIN: 'gram-altin',
+  ONS_ALTIN: 'ons',
+  CEYREK_ALTIN: 'ceyrek-altin',
+  YARIM_ALTIN: 'yarim-altin',
+  TAM_ALTIN: 'tam-altin',
+  CUMHURIYET_ALTINI: 'cumhuriyet-altini',
+  HAS_ALTIN: 'gram-has-altin',
+  ATA_ALTIN: 'ata-altin',
+  RESAT_ALTIN: 'resat-altin',
+  HAMIT_ALTIN: 'hamit-altin',
+  GREMSE_ALTIN: 'gremse-altin',
+  IKIBUCUK_ALTIN: 'ikibucuk-altin',
+  BESLI_ALTIN: 'besli-altin',
+  ALTIN_22_AYAR: '22-ayar-bilezik',
+  ALTIN_18_AYAR: '18-ayar-altin',
+  ALTIN_14_AYAR: '14-ayar-altin',
+  GRAM_GUMUS: 'gumus',
+  GRAM_PLATIN: 'gram-platin',
+  GRAM_PALADYUM: 'gram-paladyum',
+  BIST100: 'XU100',
+  BRENT: 'BRENT',
+  // Tüm TL Döviz Kurları (kur.doviz.com — Alış/Satış/% Değişim birebir)
+  USD_TRY: 'USD',
+  EUR_TRY: 'EUR',
+  GBP_TRY: 'GBP',
+  CHF_TRY: 'CHF',
+  CAD_TRY: 'CAD',
+  AUD_TRY: 'AUD',
+  JPY_TRY: 'JPY',
+  SAR_TRY: 'SAR',
+  AED_TRY: 'AED',
+  KWD_TRY: 'KWD',
+  QAR_TRY: 'QAR',
+  BHD_TRY: 'BHD',
+  OMR_TRY: 'OMR',
+  AZN_TRY: 'AZN',
+  RUB_TRY: 'RUB',
+  CNY_TRY: 'CNY',
+  SEK_TRY: 'SEK',
+  NOK_TRY: 'NOK',
+  DKK_TRY: 'DKK',
+  BGN_TRY: 'BGN',
+  RON_TRY: 'RON',
+  PLN_TRY: 'PLN',
+  CZK_TRY: 'CZK',
+  HUF_TRY: 'HUF',
+  SGD_TRY: 'SGD',
+  NZD_TRY: 'NZD',
+  HKD_TRY: 'HKD',
+  KRW_TRY: 'KRW',
+  INR_TRY: 'INR',
+  ZAR_TRY: 'ZAR',
+  MXN_TRY: 'MXN',
+  BRL_TRY: 'BRL',
+  EGP_TRY: 'EGP',
+  ILS_TRY: 'ILS',
+  GEL_TRY: 'GEL',
+  KZT_TRY: 'KZT',
+  UAH_TRY: 'UAH'
+};
+
+for (const item of INSTRUMENT_CATALOG) {
+  if (!item.tvSymbol && TV_SYMBOL_MAP[item.id]) {
+    item.tvSymbol = TV_SYMBOL_MAP[item.id];
+  }
+  if (!item.tvCrossSymbol && TV_CROSS_MAP[item.id]) {
+    item.tvCrossSymbol = TV_CROSS_MAP[item.id];
+  }
+  if (DOVIZ_COM_MAP[item.id]) {
+    item.dovizKey = DOVIZ_COM_MAP[item.id];
+  }
+}
 
 // Bellekte tutulan son piyasa durumu
 let marketState = {
@@ -1707,9 +1886,12 @@ let marketState = {
   fetchCount: 0,
   botStatus: 'STARTING',
   sources: {
-    yahoo: { ok: false, lastSync: null },
+    tradingview: { ok: false, lastSync: null },
+    dovizcom: { ok: false, lastSync: null },
+    cmc: { ok: false, lastSync: null },
+    okx: { ok: false, lastSync: null },
     truncgil: { ok: false, lastSync: null },
-    binance: { ok: false, lastSync: null }
+    yahoo: { ok: false, lastSync: null }
   },
   quotes: {}
 };
@@ -1778,19 +1960,154 @@ async function fetchTruncgilData() {
   return await res.json();
 }
 
-async function fetchBinanceTop50() {
-  const symbols = TOP_50_CRYPTOS.map(c => c.binanceSymbol);
-  const url = `https://api.binance.com/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(symbols))}`;
+/**
+ * 1. TradingView Global Scanner (Tek sorguda Spot Emtia, FX_IDC Döviz, Endeksler ve Top 50 Kripto)
+ */
+async function fetchTradingViewBatch() {
+  const tickers = [...new Set(
+    INSTRUMENT_CATALOG.flatMap(i => [i.tvSymbol, i.tvCrossSymbol]).filter(Boolean)
+  )];
+  if (tickers.length === 0) return {};
+  const res = await fetch('https://scanner.tradingview.com/global/scan', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36'
+    },
+    body: JSON.stringify({
+      symbols: { tickers },
+      columns: ['close', 'change', 'change_abs', 'high', 'low', 'open']
+    }),
+    signal: AbortSignal.timeout(7000)
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  const map = {};
+  for (const row of data?.data || []) {
+    if (row?.s && Array.isArray(row.d) && typeof row.d[0] === 'number' && row.d[0] > 0) {
+      map[row.s] = {
+        price: row.d[0],
+        changePercent: typeof row.d[1] === 'number' ? row.d[1] : 0,
+        change: typeof row.d[2] === 'number' ? row.d[2] : 0,
+        dayHigh: typeof row.d[3] === 'number' && row.d[3] > 0 ? row.d[3] : row.d[0],
+        dayLow: typeof row.d[4] === 'number' && row.d[4] > 0 ? row.d[4] : row.d[0],
+        open: typeof row.d[5] === 'number' && row.d[5] > 0 ? row.d[5] : row.d[0]
+      };
+    }
+  }
+  return map;
+}
+
+/**
+ * 2. Doviz.com Canlı Türkiye Piyasası (Gram Altın, Ons, USD, EUR, GBP, BIST100, Gümüş, Brent)
+ */
+function parseTurkishNum(str) {
+  if (!str) return NaN;
+  const cleaned = str.replace(/[^0-9,.-]/g, '').replace(/\./g, '').replace(',', '.');
+  return parseFloat(cleaned);
+}
+
+function extractDovizSocketMap(html, targetMap) {
+  const regex = /data-socket-key="([^"]+)"[^>]*data-socket-attr="(bid|ask|s|c)"[^>]*>([^<]+)</g;
+  let m;
+  while ((m = regex.exec(html)) !== null) {
+    const key = m[1];
+    const attr = m[2];
+    const val = parseTurkishNum(m[3]);
+    if (isNaN(val)) continue;
+    if (!targetMap[key]) targetMap[key] = { buyPrice: 0, sellPrice: 0, price: 0, changePercent: null };
+    if (attr === 'bid' && val > 0) {
+      targetMap[key].buyPrice = val;
+    } else if (attr === 'ask' && val > 0) {
+      targetMap[key].sellPrice = val;
+      targetMap[key].price = val;
+    } else if (attr === 's' && val > 0 && targetMap[key].price === 0) {
+      targetMap[key].price = val;
+      if (targetMap[key].sellPrice === 0) targetMap[key].sellPrice = val;
+    } else if (attr === 'c' && targetMap[key].changePercent === null) {
+      targetMap[key].changePercent = val;
+    }
+  }
+}
+
+async function fetchDovizComLive() {
+  const ts = Date.now();
+  const headers = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36',
+    'Cache-Control': 'no-cache',
+    'Pragma': 'no-cache'
+  };
+  const [altinRes, kurRes] = await Promise.allSettled([
+    fetch(`https://altin.doviz.com/?_t=${ts}`, { headers, signal: AbortSignal.timeout(7000) }).then(r => r.ok ? r.text() : ''),
+    fetch(`https://kur.doviz.com/?_t=${ts}`, { headers, signal: AbortSignal.timeout(7000) }).then(r => r.ok ? r.text() : '')
+  ]);
+
+  const map = {};
+  if (altinRes.status === 'fulfilled' && altinRes.value) extractDovizSocketMap(altinRes.value, map);
+  if (kurRes.status === 'fulfilled' && kurRes.value) extractDovizSocketMap(kurRes.value, map);
+
+  for (const key of Object.keys(map)) {
+    const entry = map[key];
+    if (entry.price === 0 && entry.buyPrice > 0) entry.price = entry.buyPrice;
+    if (entry.changePercent === null) entry.changePercent = 0;
+  }
+  return map;
+}
+
+/**
+ * 3. CoinMarketCap Public Listing API (Kripto Yedek #1 - Rate limit dostu, IP ban yok)
+ */
+async function fetchCoinMarketCapTop100() {
+  const url = 'https://api.coinmarketcap.com/data-api/v3/cryptocurrency/listing?start=1&limit=120&convert=USD';
   const res = await fetch(url, {
     headers: { 'User-Agent': 'Mozilla/5.0' },
     signal: AbortSignal.timeout(7000)
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const arr = await res.json();
+  const data = await res.json();
   const map = {};
-  if (Array.isArray(arr)) {
-    for (const ticker of arr) {
-      map[ticker.symbol] = ticker;
+  for (const coin of data?.data?.cryptoCurrencyList || []) {
+    const q = coin?.quotes?.[0];
+    if (coin?.symbol && q?.price > 0) {
+      if (!map[coin.symbol]) {
+        map[coin.symbol] = {
+          price: q.price,
+          changePercent: typeof q.percentChange24h === 'number' ? q.percentChange24h : 0
+        };
+      }
+    }
+  }
+  return map;
+}
+
+/**
+ * 4. OKX Spot Tickers API (Kripto Yedek #2 - Tüm USDT çiftleri tek sorguda)
+ */
+async function fetchOkxSpotMap() {
+  const url = 'https://www.okx.com/api/v5/market/tickers?instType=SPOT';
+  const res = await fetch(url, {
+    headers: { 'User-Agent': 'Mozilla/5.0' },
+    signal: AbortSignal.timeout(7000)
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  const map = {};
+  for (const t of data?.data || []) {
+    if (t?.instId && parseFloat(t.last) > 0) {
+      const price = parseFloat(t.last);
+      const open24h = parseFloat(t.open24h) || price;
+      const change = price - open24h;
+      const changePercent = open24h ? (change / open24h) * 100 : 0;
+      map[t.instId] = {
+        price,
+        buyPrice: parseFloat(t.bidPx) || price,
+        sellPrice: parseFloat(t.askPx) || price,
+        prevClose: open24h,
+        change,
+        changePercent,
+        dayHigh: parseFloat(t.high24h) || price,
+        dayLow: parseFloat(t.low24h) || price
+      };
     }
   }
   return map;
@@ -1878,23 +2195,33 @@ async function fetchYahooFullHistory(symbol, currentPrice) {
   };
 }
 
-async function fetchBinanceKlines(symbol, interval, limit) {
-  const url = `https://api.binance.com/api/v3/klines?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=${limit}`;
+async function fetchOkxCandles(instId, bar, limit) {
+  const url = `https://www.okx.com/api/v5/market/candles?instId=${encodeURIComponent(instId)}&bar=${bar}&limit=${limit}`;
   const res = await fetch(url, {
     headers: { 'User-Agent': 'Mozilla/5.0' },
     signal: AbortSignal.timeout(7000)
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const rows = await res.json();
-  return rows.map(r => ({ t: r[0], v: parseFloat(r[4]) })).filter(p => !isNaN(p.v));
+  const data = await res.json();
+  const rows = data?.data || [];
+  // OKX en yeniden en eskiye döner, kronolojik sıraya çevir
+  return rows
+    .map(r => ({ t: parseInt(r[0], 10), v: parseFloat(r[4]) }))
+    .filter(p => !isNaN(p.t) && !isNaN(p.v))
+    .reverse();
 }
 
-async function fetchBinanceFullHistory(symbol, currentPrice) {
+async function fetchCryptoFullHistory(okxInstId, cmcSymbol, currentPrice) {
   const [pts1D, pts1W, daily1Y] = await Promise.all([
-    fetchBinanceKlines(symbol, '30m', 48).catch(() => []),
-    fetchBinanceKlines(symbol, '2h', 84).catch(() => []),
-    fetchBinanceKlines(symbol, '1d', 365).catch(() => [])
+    fetchOkxCandles(okxInstId, '30m', 48).catch(() => []),
+    fetchOkxCandles(okxInstId, '2H', 84).catch(() => []),
+    fetchOkxCandles(okxInstId, '1D', 300).catch(() => [])
   ]);
+
+  if (daily1Y.length < 2 && cmcSymbol) {
+    // OKX'te olmayan nadir coinler için Yahoo Finance (Örn: TON-USD, RUNE-USD) yedeği
+    return await fetchYahooFullHistory(`${cmcSymbol}-USD`, currentPrice);
+  }
 
   const currentYear = new Date().getFullYear();
   const ytdStartMs = new Date(currentYear, 0, 1).getTime();
@@ -2040,8 +2367,8 @@ async function getInstrumentHistory(instrumentId) {
     rangesData = combineHistories(histUsdTry, histCrossUsd, effectiveMult, quote.price, 'multiply');
   } else if (item.yahooSymbol) {
     rangesData = await fetchYahooFullHistory(item.yahooSymbol, quote.price);
-  } else if (item.binanceSymbol) {
-    rangesData = await fetchBinanceFullHistory(item.binanceSymbol, quote.price);
+  } else if (item.okxInstId) {
+    rangesData = await fetchCryptoFullHistory(item.okxInstId, item.cmcSymbol, quote.price);
   } else if (item.derivedFrom && item.derivedFrom.length === 1) {
     const [idA] = item.derivedFrom;
     const histA = await getInstrumentHistory(idA);
@@ -2069,21 +2396,47 @@ async function getInstrumentHistory(instrumentId) {
 
 /**
  * Ana Bot Döngüsü
+ * Öncelik Sırası:
+ * 1. Doviz.com (Türkiye canlı referans: Gram Altın, Ons, USD, EUR, GBP, BIST100, Gram Gümüş, Brent)
+ * 2. TradingView Global Scanner (Google Finance ile aynı FX_IDC dövizler, TVC Spot Ons, Dünya Endeksleri, Top 50 Kripto)
+ * 3. CoinMarketCap + OKX Spot (Kripto 3 katmanlı yedeklilik — sıfır Binance IP engeli!)
+ * 4. Truncgil Serbest Piyasa (Sarrafiye altınlar ve diğer TL dövizler)
+ * 5. Yahoo Finance (Sadece TradingView'da olmayan birkaç endeks için yedek)
  */
+let isSyncing = false;
+
 async function syncMarketData() {
+  if (isSyncing) return;
+  isSyncing = true;
+  try {
   const nowIso = new Date().toISOString();
 
-  const yahooItems = INSTRUMENT_CATALOG.filter(i => i.yahooSymbol);
+  // Sadece TradingView'da karşılığı olmayan birkaç Yahoo endeksini çek (5 sembol)
+  const yahooOnlyItems = INSTRUMENT_CATALOG.filter(i => i.yahooSymbol && !i.tvSymbol);
   const yahooResults = {};
+  let tvMap = {};
+  let dovizMap = {};
   let truncgilData = null;
-  let binanceMap = null;
+  let cmcMap = {};
+  let okxMap = {};
 
   await Promise.allSettled([
-    ...yahooItems.map(async (item) => {
+    (async () => {
       try {
-        yahooResults[item.id] = await fetchYahooSymbol(item.yahooSymbol);
+        tvMap = await fetchTradingViewBatch();
+        if (Object.keys(tvMap).length > 0) {
+          marketState.sources.tradingview = { ok: true, lastSync: nowIso };
+        }
       } catch (err) {}
-    }),
+    })(),
+    (async () => {
+      try {
+        dovizMap = await fetchDovizComLive();
+        if (Object.keys(dovizMap).length > 0) {
+          marketState.sources.dovizcom = { ok: true, lastSync: nowIso };
+        }
+      } catch (err) {}
+    })(),
     (async () => {
       try {
         truncgilData = await fetchTruncgilData();
@@ -2092,10 +2445,25 @@ async function syncMarketData() {
     })(),
     (async () => {
       try {
-        binanceMap = await fetchBinanceTop50();
-        marketState.sources.binance = { ok: true, lastSync: nowIso };
+        cmcMap = await fetchCoinMarketCapTop100();
+        if (Object.keys(cmcMap).length > 0) {
+          marketState.sources.cmc = { ok: true, lastSync: nowIso };
+        }
       } catch (err) {}
-    })()
+    })(),
+    (async () => {
+      try {
+        okxMap = await fetchOkxSpotMap();
+        if (Object.keys(okxMap).length > 0) {
+          marketState.sources.okx = { ok: true, lastSync: nowIso };
+        }
+      } catch (err) {}
+    })(),
+    ...yahooOnlyItems.map(async (item) => {
+      try {
+        yahooResults[item.id] = await fetchYahooSymbol(item.yahooSymbol);
+      } catch (err) {}
+    })
   ]);
 
   if (Object.keys(yahooResults).length > 0) {
@@ -2104,20 +2472,57 @@ async function syncMarketData() {
 
   for (const item of INSTRUMENT_CATALOG) {
     const prev = marketState.quotes[item.id];
-    const yData = yahooResults[item.id];
+    const tvData = item.tvSymbol ? tvMap[item.tvSymbol] : null;
+    const dData = item.dovizKey ? dovizMap[item.dovizKey] : null;
     const tData = truncgilData && item.truncgilKey ? truncgilData[item.truncgilKey] : null;
-    const bData = binanceMap && item.binanceSymbol ? binanceMap[item.binanceSymbol] : null;
+    const cmcData = item.cmcSymbol ? cmcMap[item.cmcSymbol] : null;
+    const okxData = item.okxInstId ? okxMap[item.okxInstId] : null;
+    const yData = yahooResults[item.id];
 
-    if (bData && parseFloat(bData.lastPrice) > 0) {
-      const price = parseFloat(bData.lastPrice);
-      const prevClose = parseFloat(bData.openPrice) || price;
-      const change = parseFloat(bData.priceChange) || (price - prevClose);
-      const changePercent = parseFloat(bData.priceChangePercent) || 0;
-      const dayHigh = parseFloat(bData.highPrice) || price;
-      const dayLow = parseFloat(bData.lowPrice) || price;
-      const buyPrice = parseFloat(bData.bidPrice) || price;
-      const sellPrice = parseFloat(bData.askPrice) || price;
+    // A) Kripto Para Birimleri: OKX Spot (anlık tick) -> TradingView -> CoinMarketCap
+    if (item.category === 'Kripto') {
+      const price = okxData?.price || tvData?.price || cmcData?.price || 0;
+      if (price > 0) {
+        const changePercent = okxData ? okxData.changePercent : (tvData ? tvData.changePercent : (cmcData?.changePercent || 0));
+        const prevClose = okxData?.prevClose || tvData?.open || (price / (1 + changePercent / 100));
+        const change = okxData ? okxData.change : (tvData ? tvData.change : (price - prevClose));
+        const dayHigh = okxData?.dayHigh || tvData?.dayHigh || Math.max(price, prevClose) * 1.01;
+        const dayLow = okxData?.dayLow || tvData?.dayLow || Math.min(price, prevClose) * 0.99;
+        const buyPrice = okxData?.buyPrice || Number((price * 0.9998).toFixed(item.decimals));
+        const sellPrice = okxData?.sellPrice || Number((price * 1.0002).toFixed(item.decimals));
+        const sparkline = (prev.sparkline && prev.sparkline.length >= 16)
+          ? [...prev.sparkline.slice(1), price]
+          : buildSparklineFromChange(price, changePercent, dayHigh, dayLow);
 
+        marketState.quotes[item.id] = {
+          ...prev,
+          price,
+          buyPrice,
+          sellPrice,
+          prevClose,
+          change,
+          changePercent,
+          dayHigh,
+          dayLow,
+          sparkline,
+          marketTime: Date.now(),
+          updatedAt: nowIso
+        };
+      }
+      continue;
+    }
+
+    // B) Doviz.com (altin.doviz.com + kur.doviz.com) Öncelikli — Tüm Altın/Gümüş/Platin/Paladyum & 37 TL Döviz Birebir Alış/Satış/% Değişim
+    if (dData && dData.price > 0) {
+      const price = dData.price;
+      const changePercent = dData.changePercent;
+      const prevClose = price / (1 + changePercent / 100);
+      const change = price - prevClose;
+      const spreadFactor = item.category === 'Döviz' ? 0.0006 : 0.0005;
+      const buyPrice = dData.buyPrice > 0 ? dData.buyPrice : (tData?.Buying > 0 ? tData.Buying : Number((price * (1 - spreadFactor)).toFixed(item.decimals)));
+      const sellPrice = dData.sellPrice > 0 ? dData.sellPrice : (tData?.Selling > 0 ? tData.Selling : Number((price * (1 + spreadFactor)).toFixed(item.decimals)));
+      const dayHigh = tvData?.dayHigh > 0 ? Math.max(tvData.dayHigh, price) : Math.max(price, prevClose) * 1.003;
+      const dayLow = tvData?.dayLow > 0 ? Math.min(tvData.dayLow, price) : Math.min(price, prevClose) * 0.997;
       const sparkline = (prev.sparkline && prev.sparkline.length >= 16)
         ? [...prev.sparkline.slice(1), price]
         : buildSparklineFromChange(price, changePercent, dayHigh, dayLow);
@@ -2133,10 +2538,42 @@ async function syncMarketData() {
         dayHigh,
         dayLow,
         sparkline,
-        marketTime: bData.closeTime || Date.now(),
+        marketTime: Date.now(),
         updatedAt: nowIso
       };
-    } else if (yData && yData.price > 0) {
+      continue;
+    }
+
+    // C) TradingView Global Scanner (Küresel Endeksler, Enerji/Tarım Emtiaları, Majör Pariteler ve Doviz.com yedeği)
+    if (tvData && tvData.price > 0) {
+      const price = tvData.price;
+      const spreadFactor = item.category === 'Döviz' ? 0.0008 : 0.0004;
+      const buyPrice = tData?.Buying > 0 ? tData.Buying : Number((price * (1 - spreadFactor)).toFixed(item.decimals));
+      const sellPrice = tData?.Selling > 0 ? tData.Selling : Number((price * (1 + spreadFactor)).toFixed(item.decimals));
+      const prevClose = price - tvData.change;
+      const sparkline = (prev.sparkline && prev.sparkline.length >= 16)
+        ? [...prev.sparkline.slice(1), price]
+        : buildSparklineFromChange(price, tvData.changePercent, tvData.dayHigh, tvData.dayLow);
+
+      marketState.quotes[item.id] = {
+        ...prev,
+        price,
+        buyPrice,
+        sellPrice,
+        prevClose,
+        change: tvData.change,
+        changePercent: tvData.changePercent,
+        dayHigh: tvData.dayHigh,
+        dayLow: tvData.dayLow,
+        sparkline,
+        marketTime: Date.now(),
+        updatedAt: nowIso
+      };
+      continue;
+    }
+
+    // D) Yahoo Finance (Sadece TradingView'da olmayan endeksler için)
+    if (yData && yData.price > 0) {
       const spreadFactor = item.category === 'Döviz' ? 0.0008 : 0.0004;
       const buyPrice = tData?.Buying > 0 ? tData.Buying : Number((yData.price * (1 - spreadFactor)).toFixed(item.decimals));
       const sellPrice = tData?.Selling > 0 ? tData.Selling : Number((yData.price * (1 + spreadFactor)).toFixed(item.decimals));
@@ -2155,7 +2592,11 @@ async function syncMarketData() {
         marketTime: yData.marketTime,
         updatedAt: nowIso
       };
-    } else if (tData && (tData.Selling > 0 || tData.Buying > 0)) {
+      continue;
+    }
+
+    // E) Truncgil Türkiye Serbest Piyasa (Sarrafiye altınlar ve diğer TL dövizler)
+    if (tData && (tData.Selling > 0 || tData.Buying > 0)) {
       const price = tData.Selling || tData.Buying;
       const changePercent = typeof tData.Change === 'number' ? tData.Change : 0;
       const prevClose = price / (1 + changePercent / 100);
@@ -2178,49 +2619,50 @@ async function syncMarketData() {
     }
   }
 
-  // Özel Hesaplama: Gram Altın (GAU/TRY) = (Ons Altın * USD/TRY) / 31.1034768
-  const onsQuote = marketState.quotes['ONS_ALTIN'];
+  // F) Gram Altın, Gram Gümüş, Gram Platin, Gram Paladyum + Sarrafiye Altınlar + Çapraz Dövizler
   const usdQuote = marketState.quotes['USD_TRY'];
-  const gramPrev = marketState.quotes['GRAM_ALTIN'];
-  const tGram = truncgilData?.GRA;
+  const onsAltinQuote = marketState.quotes['ONS_ALTIN'];
 
-  if (onsQuote?.price > 0 && usdQuote?.price > 0) {
-    const TROY_OUNCE_GRAMS = 31.1034768;
-    const calcGram = (onsQuote.price * usdQuote.price) / TROY_OUNCE_GRAMS;
-    const calcPrevGram = ((onsQuote.prevClose || onsQuote.price) * (usdQuote.prevClose || usdQuote.price)) / TROY_OUNCE_GRAMS;
-    const change = calcGram - calcPrevGram;
-    const changePercent = calcPrevGram ? (change / calcPrevGram) * 100 : 0;
-
-    const onsSpark = onsQuote.sparkline || [];
-    const usdSpark = usdQuote.sparkline || [];
-    const len = Math.min(onsSpark.length, usdSpark.length);
-    const gramSpark = [];
-    for (let i = 0; i < len; i++) {
-      gramSpark.push(Number(((onsSpark[i] * usdSpark[i]) / TROY_OUNCE_GRAMS).toFixed(2)));
+  // F1: TradingView FX_IDC Çapraz Dövizler (Sadece Doviz.com'dan gelmeyen TL kurları için yedek)
+  if (usdQuote?.price > 0) {
+    for (const item of INSTRUMENT_CATALOG) {
+      if (!item.tvCrossSymbol) continue;
+      if (item.dovizKey && dovizMap[item.dovizKey]?.price > 0) continue;
+      const cross = tvMap[item.tvCrossSymbol];
+      if (cross && cross.price > 0) {
+        const calcPrice = usdQuote.price / cross.price;
+        const calcPrev = (usdQuote.prevClose || usdQuote.price) / (cross.open || cross.price);
+        const change = calcPrice - calcPrev;
+        const changePercent = calcPrev ? (change / calcPrev) * 100 : 0;
+        const prev = marketState.quotes[item.id];
+        const tData = truncgilData && item.truncgilKey ? truncgilData[item.truncgilKey] : null;
+        marketState.quotes[item.id] = {
+          ...prev,
+          price: Number(calcPrice.toFixed(item.decimals)),
+          buyPrice: tData?.Buying > 0 ? tData.Buying : Number((calcPrice * 0.999).toFixed(item.decimals)),
+          sellPrice: tData?.Selling > 0 ? tData.Selling : Number((calcPrice * 1.001).toFixed(item.decimals)),
+          prevClose: Number(calcPrev.toFixed(item.decimals)),
+          change: Number(change.toFixed(item.decimals)),
+          changePercent: Number(changePercent.toFixed(2)),
+          dayHigh: Math.max(calcPrice, calcPrev) * 1.003,
+          dayLow: Math.min(calcPrice, calcPrev) * 0.997,
+          sparkline: prev.sparkline?.length >= 16 ? [...prev.sparkline.slice(1), calcPrice] : buildSparklineFromChange(calcPrice, changePercent),
+          marketTime: Date.now(),
+          updatedAt: nowIso
+        };
+      }
     }
-
-    marketState.quotes['GRAM_ALTIN'] = {
-      ...gramPrev,
-      price: Number(calcGram.toFixed(2)),
-      buyPrice: tGram?.Buying > 0 ? tGram.Buying : Number((calcGram * 0.9985).toFixed(2)),
-      sellPrice: tGram?.Selling > 0 ? tGram.Selling : Number((calcGram * 1.0015).toFixed(2)),
-      prevClose: Number(calcPrevGram.toFixed(2)),
-      change: Number(change.toFixed(2)),
-      changePercent: Number(changePercent.toFixed(2)),
-      dayHigh: Number(((onsQuote.dayHigh * usdQuote.dayHigh) / TROY_OUNCE_GRAMS).toFixed(2)),
-      dayLow: Number(((onsQuote.dayLow * usdQuote.dayLow) / TROY_OUNCE_GRAMS).toFixed(2)),
-      sparkline: gramSpark.length >= 2 ? gramSpark : [calcPrevGram, calcGram],
-      marketTime: Math.max(onsQuote.marketTime || 0, usdQuote.marketTime || 0),
-      updatedAt: nowIso
-    };
   }
 
-  // Özel Hesaplama: Gram Gümüş, Gram Platin, Gram Paladyum
+  // F2: Gram Altın, Gram Gümüş, Gram Platin, Gram Paladyum (Sadece Doviz.com'dan gelmediyse Spot Ons * USD/TRY ile hesapla)
   for (const [gramId, onsId] of [
+    ['GRAM_ALTIN', 'ONS_ALTIN'],
     ['GRAM_GUMUS', 'ONS_GUMUS'],
     ['GRAM_PLATIN', 'ONS_PLATIN'],
     ['GRAM_PALADYUM', 'ONS_PALADYUM']
   ]) {
+    const existingGram = marketState.quotes[gramId];
+    if (existingGram?.dovizKey && dovizMap[existingGram.dovizKey]?.price > 0) continue;
     const onsItem = marketState.quotes[onsId];
     if (onsItem?.price > 0 && usdQuote?.price > 0) {
       const TROY_OUNCE_GRAMS = 31.1034768;
@@ -2230,31 +2672,465 @@ async function syncMarketData() {
       const changePercent = calcPrevVal ? (change / calcPrevVal) * 100 : 0;
 
       marketState.quotes[gramId] = {
-        ...marketState.quotes[gramId],
+        ...existingGram,
         price: Number(calcVal.toFixed(2)),
-        buyPrice: Number((calcVal * 0.995).toFixed(2)),
-        sellPrice: Number((calcVal * 1.005).toFixed(2)),
+        buyPrice: Number((calcVal * 0.9985).toFixed(2)),
+        sellPrice: Number((calcVal * 1.0015).toFixed(2)),
         prevClose: Number(calcPrevVal.toFixed(2)),
         change: Number(change.toFixed(2)),
         changePercent: Number(changePercent.toFixed(2)),
         dayHigh: Number(((onsItem.dayHigh * usdQuote.dayHigh) / TROY_OUNCE_GRAMS).toFixed(2)),
         dayLow: Number(((onsItem.dayLow * usdQuote.dayLow) / TROY_OUNCE_GRAMS).toFixed(2)),
-        sparkline: buildSparklineFromChange(calcVal, changePercent),
+        sparkline: existingGram.sparkline?.length >= 16 ? [...existingGram.sparkline.slice(1), calcVal] : buildSparklineFromChange(calcVal, changePercent),
         marketTime: Date.now(),
         updatedAt: nowIso
       };
     }
   }
 
+  // F3: Sarrafiye Altınlar (Sadece Doviz.com ve Truncgil yoksa canlı Spot Ons × Dolar'dan hesapla)
+  if (onsAltinQuote?.price > 0 && usdQuote?.price > 0) {
+    for (const item of INSTRUMENT_CATALOG) {
+      if (!item.derivedFrom || !item.derivedMultiplier) continue;
+      if (item.id === 'GRAM_ALTIN' || item.id === 'GRAM_GUMUS' || item.id === 'GRAM_PLATIN' || item.id === 'GRAM_PALADYUM') continue;
+      if (item.dovizKey && dovizMap[item.dovizKey]?.price > 0) continue;
+      const tData = truncgilData && item.truncgilKey ? truncgilData[item.truncgilKey] : null;
+      if (tData && (tData.Selling > 0 || tData.Buying > 0)) continue;
+      if (item.derivedFrom[0] === 'ONS_ALTIN' && item.derivedFrom[1] === 'USD_TRY') {
+        const calcVal = onsAltinQuote.price * usdQuote.price * item.derivedMultiplier;
+        const calcPrevVal = (onsAltinQuote.prevClose || onsAltinQuote.price) * (usdQuote.prevClose || usdQuote.price) * item.derivedMultiplier;
+        const change = calcVal - calcPrevVal;
+        const changePercent = calcPrevVal ? (change / calcPrevVal) * 100 : 0;
+        const prev = marketState.quotes[item.id];
+        marketState.quotes[item.id] = {
+          ...prev,
+          price: Number(calcVal.toFixed(item.decimals)),
+          buyPrice: Number((calcVal * 0.992).toFixed(item.decimals)),
+          sellPrice: Number((calcVal * 1.008).toFixed(item.decimals)),
+          prevClose: Number(calcPrevVal.toFixed(item.decimals)),
+          change: Number(change.toFixed(item.decimals)),
+          changePercent: Number(changePercent.toFixed(2)),
+          dayHigh: Math.max(calcVal, calcPrevVal) * 1.003,
+          dayLow: Math.min(calcVal, calcPrevVal) * 0.997,
+          sparkline: prev.sparkline?.length >= 16 ? [...prev.sparkline.slice(1), calcVal] : buildSparklineFromChange(calcVal, changePercent),
+          marketTime: Date.now(),
+          updatedAt: nowIso
+        };
+      }
+    }
+  }
+
   marketState.lastFetchTime = nowIso;
   marketState.fetchCount += 1;
   marketState.botStatus = 'ACTIVE';
+  } finally {
+    isSyncing = false;
+  }
+}
+
+// Ekonomik Takvim Önbelleği (3 dakika TTL)
+// Hibrit Motor: TradingView Eksiksiz Değerler (Gerçekleşen/Beklenti/Önceki/Birim) + Doviz.com Türkçe Başlık Eşleştirme + Finans Sözlüğü
+let calendarCache = { fetchedAt: 0, events: [] };
+
+const CALENDAR_ALL_COUNTRIES = 'TR,US,EU,DE,GB,FR,IT,ES,CH,JP,CN,CA,AU,KR,IN,BR,RU,MX,ZA,SA,SE,NO,ID,AR';
+
+const CAL_COUNTRY_NAMES_TR = {
+  TR: 'Türkiye', US: 'ABD', EU: 'Euro Bölgesi', DE: 'Almanya', GB: 'İngiltere',
+  FR: 'Fransa', IT: 'İtalya', ES: 'İspanya', CH: 'İsviçre', JP: 'Japonya',
+  CN: 'Çin', CA: 'Kanada', AU: 'Avustralya', KR: 'Güney Kore', IN: 'Hindistan',
+  BR: 'Brezilya', RU: 'Rusya', MX: 'Meksika', ZA: 'Güney Afrika', SA: 'Suudi Arabistan',
+  SE: 'İsveç', NO: 'Norveç', ID: 'Endonezya', AR: 'Arjantin'
+};
+
+const TR_MONTHS = {
+  'Ocak': 0, 'Şubat': 1, 'Mart': 2, 'Nisan': 3, 'Mayıs': 4, 'Haziran': 5,
+  'Temmuz': 6, 'Ağustos': 7, 'Eylül': 8, 'Ekim': 9, 'Kasım': 10, 'Aralık': 11
+};
+
+function decodeHtmlEntities(str) {
+  if (!str) return '';
+  return str
+    .replace(/&amp;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function formatCalendarNumberTr(val, unit, scale) {
+  if (val === null || val === undefined || val === '' || isNaN(Number(val))) return '';
+  const num = Number(val);
+  const absNum = Math.abs(num);
+  const isNeg = num < 0;
+  const maxFrac = absNum >= 100 ? 1 : (absNum >= 10 ? 2 : 3);
+  const formattedAbs = absNum.toLocaleString('tr-TR', {
+    minimumFractionDigits: unit === '%' && Number.isInteger(absNum) ? 1 : 0,
+    maximumFractionDigits: maxFrac
+  });
+  const sign = isNeg ? '-' : '';
+  const sc = scale && scale !== 'null' ? scale : '';
+  if (unit === '%') {
+    return `${sign}%${formattedAbs}`;
+  }
+  const suffix = sc || (unit && unit !== 'null' ? unit : '');
+  return `${sign}${formattedAbs}${suffix}`;
+}
+
+const CAL_TITLE_EXACT_TR = {
+  'Interest Rate': 'Faiz Oranı Kararı',
+  'Fed Interest Rate Decision': 'Fed Faiz Oranı Kararı',
+  'Interest Rate Decision': 'Faiz Oranı Kararı',
+  'ECB Interest Rate Decision': 'ECB Faiz Oranı Kararı',
+  'BOE Interest Rate Decision': 'BoE Faiz Oranı Kararı',
+  'Interest Rate on Reserve Balances': 'Rezerv Bakiyeleri Faiz Oranı',
+  'Interest Rate Projection - 1st Yr': 'Faiz Oranı Tahmini - 1. Yıl',
+  'Interest Rate Projection - 2nd Yr': 'Faiz Oranı Tahmini - 2. Yıl',
+  'Interest Rate Projection - 3rd Yr': 'Faiz Oranı Tahmini - 3. Yıl',
+  'Interest Rate Projection - Longer': 'Faiz Oranı Tahmini - Uzun Vadeli',
+  'Interest Rate Projection - Current': 'Faiz Oranı Tahmini - Güncel',
+  'FOMC Statement': 'FOMC Açıklaması',
+  'FOMC Press Conference': 'FOMC Basın Toplantısı',
+  'Existing Home Sales': 'İkinci El Konut Satışları',
+  'Existing Home Sales MoM': 'İkinci El Konut Satışları (Aylık)',
+  'New Home Sales': 'Yeni Konut Satışları',
+  'New Home Sales MoM': 'Yeni Konut Satışları (Aylık)',
+  'Pending Home Sales MoM': 'Askıdaki Konut Satışları (Aylık)',
+  'API Crude Oil Stock Change': 'API Haftalık Ham Petrol Stokları',
+  'API Cushing Number': 'API Cushing Ham Petrol Stokları',
+  'API Gasoline Stocks': 'API Benzin Stokları',
+  'API Distillate Stocks': 'API Distile Yakıt Stokları',
+  'API Heating Oil': 'API Isınma Yakıtı Stokları',
+  'API Crude Imports': 'API Ham Petrol İthalatı',
+  'API Product Imports': 'API Petrol Ürünü İthalatı',
+  'API Crude Runs': 'API Rafineri Ham Petrol İşleme',
+  'EIA Crude Oil Stocks Change': 'EIA Ham Petrol Stokları',
+  'EIA Cushing Crude Oil Stocks Change': 'EIA Cushing Ham Petrol Stokları',
+  'EIA Gasoline Stocks Change': 'EIA Benzin Stokları',
+  'EIA Distillate Stocks Change': 'EIA Distile Yakıt Stokları',
+  'EIA Heating Oil Stocks Change': 'EIA Isınma Yakıtı Stokları',
+  'EIA Crude Oil Imports Change': 'EIA Ham Petrol İthalatı',
+  'EIA Crude Oil Exports Change': 'EIA Ham Petrol İhracatı',
+  'EIA Refinery Crude Runs Change': 'EIA Rafineri Ham Petrol İşleme',
+  'EIA Refinery Utilization Change': 'EIA Rafineri Kapasite Kullanımı',
+  'EIA Ethanol Production': 'EIA Etanol Üretimi',
+  'EIA Ethanol Stocks': 'EIA Etanol Stokları',
+  'EIA Gasoline Production Change': 'EIA Benzin Üretimi',
+  'EIA Distillate Fuel Production Change': 'EIA Distile Yakıt Üretimi',
+  'EIA Product Imports Change': 'EIA Petrol Ürünü İthalatı',
+  'Initial Jobless Claims': 'İşsizlik Haklarından Yararlanma Başvuruları',
+  'Continuing Jobless Claims': 'Devam Eden İşsizlik Başvuruları',
+  'Non Farm Payrolls': 'Tarım Dışı İstihdam',
+  'Unemployment Rate': 'İşsizlik Oranı',
+  'Inflation Rate YoY': 'Enflasyon Oranı (TÜFE - Yıllık)',
+  'Inflation Rate MoM': 'Enflasyon Oranı (TÜFE - Aylık)',
+  'Core Inflation Rate YoY': 'Çekirdek Enflasyon (Yıllık)',
+  'Core Inflation Rate MoM': 'Çekirdek Enflasyon (Aylık)',
+  'CPI': 'Tüketici Fiyat Endeksi (TÜFE)',
+  'Core CPI': 'Çekirdek TÜFE',
+  'PPI YoY': 'Üretici Fiyat Endeksi (ÜFE - Yıllık)',
+  'PPI MoM': 'Üretici Fiyat Endeksi (ÜFE - Aylık)',
+  'Core PPI YoY': 'Çekirdek ÜFE (Yıllık)',
+  'Core PPI MoM': 'Çekirdek ÜFE (Aylık)',
+  'GDP Growth Rate QoQ': 'GSYH Büyüme Oranı (Çeyreklik)',
+  'GDP Growth Rate YoY': 'GSYH Büyüme Oranı (Yıllık)',
+  'GDP MoM': 'GSYH (Aylık)',
+  'Retail Sales MoM': 'Perakende Satışlar (Aylık)',
+  'Retail Sales YoY': 'Perakende Satışlar (Yıllık)',
+  'Core Retail Sales MoM': 'Çekirdek Perakende Satışlar (Aylık)',
+  'Industrial Production MoM': 'Sanayi Üretimi (Aylık)',
+  'Industrial Production YoY': 'Sanayi Üretimi (Yıllık)',
+  'Trade Balance': 'Dış Ticaret Dengesi',
+  'Balance of Trade': 'Dış Ticaret Dengesi',
+  'Current Account': 'Cari İşlemler Dengesi',
+  'Wholesale Inventories MoM': 'Toptan Stoklar (Aylık)',
+  'Wholesale Sales MoM': 'Toptan Satışlar (Aylık)',
+  'Consumer Confidence': 'Tüketici Güveni',
+  'Michigan Consumer Sentiment': 'Michigan Tüketici Hissiyatı',
+  'Manufacturing PMI': 'İmalat PMI',
+  'Services PMI': 'Hizmet PMI',
+  'Composite PMI': 'Bileşik PMI',
+  'Building Permits': 'İnşaat İzinleri',
+  'Housing Starts': 'Konut Başlangıçları',
+  'Durable Goods Orders MoM': 'Dayanıklı Mal Siparişleri (Aylık)',
+  'MBA 30-Year Mortgage Rate': 'MBA 30 Yıllık Mortgage Faizi',
+  'MBA Mortgage Applications': 'MBA Mortgage Başvuruları',
+  'MBA Purchase Index': 'MBA Konut Satın Alma Endeksi',
+  'MBA Mortgage Market Index': 'MBA Mortgage Piyasası Endeksi',
+  'MBA Mortgage Refinance Index': 'MBA Yeniden Finansman Endeksi'
+};
+
+function translateEventTitleToTr(rawTitle) {
+  if (!rawTitle) return '';
+  let t = rawTitle.replace(/^United States-EIA OIL STOCKS-/i, '').replace(/\*+$/, '').trim();
+  if (CAL_TITLE_EXACT_TR[t]) return CAL_TITLE_EXACT_TR[t];
+
+  // Parçalı finansal terim çevirileri
+  const replacements = [
+    [/\bMoM\b/g, '(Aylık)'],
+    [/\bYoY\b/g, '(Yıllık)'],
+    [/\bQoQ\b/g, '(Çeyreklik)'],
+    [/\bPrelim\b/gi, '(Öncü)'],
+    [/\bFinal\b/gi, '(Nihai)'],
+    [/\bFlash\b/gi, '(Öncü)'],
+    [/\bInterest Rate Decision\b/gi, 'Faiz Oranı Kararı'],
+    [/\bInterest Rate\b/gi, 'Faiz Oranı'],
+    [/\bInflation Rate\b/gi, 'Enflasyon Oranı (TÜFE)'],
+    [/\bCore Inflation\b/gi, 'Çekirdek Enflasyon'],
+    [/\bUnemployment Rate\b/gi, 'İşsizlik Oranı'],
+    [/\bIndustrial Production\b/gi, 'Sanayi Üretimi'],
+    [/\bRetail Sales\b/gi, 'Perakende Satışlar'],
+    [/\bTrade Balance\b/gi, 'Dış Ticaret Dengesi'],
+    [/\bBalance of Trade\b/gi, 'Dış Ticaret Dengesi'],
+    [/\bCurrent Account\b/gi, 'Cari İşlemler Dengesi'],
+    [/\bConsumer Confidence\b/gi, 'Tüketici Güveni'],
+    [/\bConsumer Sentiment\b/gi, 'Tüketici Hissiyatı'],
+    [/\bBusiness Confidence\b/gi, 'İş Dünyası Güveni'],
+    [/\bManufacturing PMI\b/gi, 'İmalat PMI'],
+    [/\bServices PMI\b/gi, 'Hizmet PMI'],
+    [/\bComposite PMI\b/gi, 'Bileşik PMI'],
+    [/\bGDP\b/g, 'GSYH'],
+    [/\bCPI\b/g, 'TÜFE'],
+    [/\bPPI\b/g, 'ÜFE'],
+    [/\bCore\b/gi, 'Çekirdek'],
+    [/\bCrude Oil\b/gi, 'Ham Petrol'],
+    [/\bGasoline\b/gi, 'Benzin'],
+    [/\bStocks Change\b/gi, 'Stok Değişimi'],
+    [/\bInventories\b/gi, 'Stokları'],
+    [/\bBond Auction\b/gi, 'Tahvil İhalesi'],
+    [/\bBill Auction\b/gi, 'Bono İhalesi'],
+    [/\bExports\b/gi, 'İhracat'],
+    [/\bImports\b/gi, 'İthalat'],
+    [/\bBudget Balance\b/gi, 'Bütçe Dengesi'],
+    [/\bCentral Bank\b/gi, 'Merkez Bankası'],
+    [/\bEmployment Change\b/gi, 'İstihdam Değişimi'],
+    [/\bWage Growth\b/gi, 'Ücret Artışı'],
+    [/\bAverage Hourly Earnings\b/gi, 'Ortalama Saatlik Kazançlar'],
+    [/\bHouse Price Index\b/gi, 'Konut Fiyat Endeksi'],
+    [/\bFactory Orders\b/gi, 'Fabrika Siparişleri'],
+    [/\bMortgage\b/gi, 'Mortgage'],
+    [/\bRate\b/gi, 'Oranı'],
+    [/\bIndex\b/gi, 'Endeksi'],
+    [/\bChange\b/gi, 'Değişimi'],
+    [/\bSales\b/gi, 'Satışları'],
+    [/\bProduction\b/gi, 'Üretimi'],
+    [/\bSpeech\b/gi, 'Konuşması'],
+    [/\bMinutes\b/gi, 'Tutanakları']
+  ];
+
+  for (const [regex, tr] of replacements) {
+    t = t.replace(regex, tr);
+  }
+  return t.replace(/\s+/g, ' ').trim();
+}
+
+function parseDovizTitlesLookup(html) {
+  // Doviz.com'dan (dateKey|time|country -> [{ title, numActual, numPrev }]) haritası çıkar
+  const lookup = new Map();
+  const dateHeaderRegex = /<div class="text-center mt-8 mb-8 text-bold">([^<]+)<\/div>/g;
+  const sections = [];
+  let match;
+  while ((match = dateHeaderRegex.exec(html)) !== null) {
+    sections.push({ dateText: match[1].trim(), startIdx: match.index + match[0].length });
+  }
+
+  for (let s = 0; s < sections.length; s++) {
+    const sec = sections[s];
+    const endIdx = s + 1 < sections.length ? sections[s + 1].startIdx : html.length;
+    const chunk = html.slice(sec.startIdx, endIdx);
+    const dm = sec.dateText.match(/(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü]+)\s+(\d{4})/);
+    if (!dm) continue;
+    const monthIdx = TR_MONTHS[dm[2]];
+    if (monthIdx === undefined) continue;
+    const dateKey = `${dm[3]}-${String(monthIdx + 1).padStart(2, '0')}-${String(parseInt(dm[1], 10)).padStart(2, '0')}`;
+
+    const trRegex = /<tr[^>]*>([\s\S]*?)<\/tr>/g;
+    let trMatch;
+    while ((trMatch = trRegex.exec(chunk)) !== null) {
+      const tr = trMatch[1];
+      const timeM = tr.match(/<td class="time">([^<]*)<\/td>/);
+      const regionM = tr.match(/country_flags\/([a-z]+)\.png"[^>]*>([^<]+)<\/td>/);
+      if (!timeM || !regionM) continue;
+      const timeStr = timeM[1].trim() || '00:00';
+      const countryCode = regionM[1].trim().toUpperCase();
+      const tds = [...tr.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map(m =>
+        decodeHtmlEntities(m[1].replace(/<[^>]+>/g, ''))
+      );
+      if (tds.length < 7 || !tds[3]) continue;
+      const key = `${dateKey}|${timeStr}|${countryCode}`;
+      if (!lookup.has(key)) lookup.set(key, []);
+      const numA = parseTurkishNum(tds[4]);
+      const numP = parseTurkishNum(tds[6]);
+      lookup.get(key).push({ title: tds[3], numA, numP });
+    }
+  }
+  return lookup;
+}
+
+const trTitleCache = new Map();
+
+function polishTurkishFinanceTitle(str) {
+  if (!str) return '';
+  return str
+    .replace(/\bMoM\b/g, '(Aylık)')
+    .replace(/\bYoY\b/g, '(Yıllık)')
+    .replace(/\bQoQ\b/g, '(Çeyreklik)')
+    .replace(/\bNSA\b/g, '(Mev. Arındırılmamış)')
+    .replace(/\bSA\b/g, '(Mev. Arındırılmış)')
+    .replace(/\bCPI\b/g, 'TÜFE')
+    .replace(/\bPPI\b/g, 'ÜFE')
+    .replace(/\bGDP\b/g, 'GSYH')
+    .replace(/Endüstriyel Üretim/gi, 'Sanayi Üretimi')
+    .replace(/Müzayedesi/gi, 'İhalesi')
+    .replace(/Geç Likidite Pencere Oranı/gi, 'Geç Likidite Penceresi Faiz Oranı')
+    .replace(/\(\s*\(([^)]+)\)\s*\)/g, '($1)')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function batchTranslateTitlesToTr(titles) {
+  const unique = [...new Set(titles.filter(t => t && !trTitleCache.has(t)))];
+  if (unique.length === 0) return;
+
+  // 35'erli gruplar halinde paralel çevir (~200ms)
+  const chunkSize = 35;
+  const chunks = [];
+  for (let i = 0; i < unique.length; i += chunkSize) {
+    chunks.push(unique.slice(i, i + chunkSize));
+  }
+
+  await Promise.allSettled(chunks.map(async (chunk) => {
+    try {
+      const joined = chunk.join('\n');
+      const url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=tr&dt=t&q=' + encodeURIComponent(joined);
+      const res = await fetch(url, {
+        headers: { 'User-Agent': 'Mozilla/5.0' },
+        signal: AbortSignal.timeout(7000)
+      });
+      if (!res.ok) return;
+      const data = await res.json();
+      const translatedFull = (data?.[0] || []).map(x => x?.[0] || '').join('');
+      const lines = translatedFull.split('\n');
+      if (lines.length === chunk.length) {
+        for (let i = 0; i < chunk.length; i++) {
+          const polished = polishTurkishFinanceTitle(lines[i]);
+          if (polished) trTitleCache.set(chunk[i], polished);
+        }
+      }
+    } catch (err) {}
+  }));
+}
+
+async function fetchEconomicCalendar(force = false) {
+  const now = Date.now();
+  if (!force && calendarCache.events.length > 0 && (now - calendarCache.fetchedAt < 3 * 60 * 1000)) {
+    return calendarCache.events;
+  }
+
+  const from = new Date(now - 7 * 86400000).toISOString();
+  const to = new Date(now + 21 * 86400000).toISOString();
+  const tvUrl = `https://economic-calendar.tradingview.com/events?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&countries=${CALENDAR_ALL_COUNTRIES}`;
+
+  const [tvRes, dovizRes] = await Promise.allSettled([
+    fetch(tvUrl, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36',
+        'Origin': 'https://www.tradingview.com',
+        'Referer': 'https://www.tradingview.com/'
+      },
+      signal: AbortSignal.timeout(8000)
+    }).then(r => r.ok ? r.json() : null),
+    fetch(`https://www.doviz.com/ekonomik-takvim?_t=${now}`, {
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36',
+        'Accept-Language': 'tr-TR,tr;q=0.9'
+      },
+      signal: AbortSignal.timeout(8000)
+    }).then(r => r.ok ? r.text() : '')
+  ]);
+
+  const rawTv = tvRes.status === 'fulfilled' && Array.isArray(tvRes.value?.result) ? tvRes.value.result : [];
+  const dovizHtml = dovizRes.status === 'fulfilled' ? (dovizRes.value || '') : '';
+  const dovizLookup = dovizHtml ? parseDovizTitlesLookup(dovizHtml) : new Map();
+
+  // Önce tüm benzersiz İngilizce başlıkları tespit et ve tek seferde toplu Türkçeye çevir
+  const pendingToTranslate = [];
+  const prelim = [];
+
+  for (const e of rawTv) {
+    if (!e || !e.date || !e.title || !e.country) continue;
+    const dObj = new Date(e.date);
+    const trMs = dObj.getTime() + 3 * 3600 * 1000;
+    const trDate = new Date(trMs);
+    const dateKey = `${trDate.getUTCFullYear()}-${String(trDate.getUTCMonth() + 1).padStart(2, '0')}-${String(trDate.getUTCDate()).padStart(2, '0')}`;
+    const timeStr = `${String(trDate.getUTCHours()).padStart(2, '0')}:${String(trDate.getUTCMinutes()).padStart(2, '0')}`;
+
+    const rawImp = typeof e.importance === 'number' ? e.importance : 0;
+    const importance = rawImp >= 1 ? 3 : (rawImp === 0 ? 2 : 1);
+
+    const cleanRawTitle = e.title.replace(/^United States-EIA OIL STOCKS-/i, '').replace(/\*+$/, '').trim();
+    let trTitle = CAL_TITLE_EXACT_TR[cleanRawTitle] || '';
+
+    if (!trTitle) {
+      const candidates = dovizLookup.get(`${dateKey}|${timeStr}|${e.country}`) || [];
+      if (candidates.length === 1) {
+        trTitle = candidates[0].title;
+      } else if (candidates.length > 0) {
+        const matched = candidates.find(c =>
+          (typeof e.actual === 'number' && !isNaN(c.numA) && Math.abs(c.numA - e.actual) < 0.02) ||
+          (typeof e.previous === 'number' && !isNaN(c.numP) && Math.abs(c.numP - e.previous) < 0.02)
+        );
+        if (matched) trTitle = matched.title;
+      }
+    }
+
+    if (!trTitle) {
+      if (trTitleCache.has(cleanRawTitle)) {
+        trTitle = trTitleCache.get(cleanRawTitle);
+      } else {
+        pendingToTranslate.push(cleanRawTitle);
+      }
+    }
+
+    prelim.push({ e, dateKey, timeStr, importance, cleanRawTitle, trTitle });
+  }
+
+  if (pendingToTranslate.length > 0) {
+    await batchTranslateTitlesToTr(pendingToTranslate);
+  }
+
+  const events = prelim.map(({ e, dateKey, timeStr, importance, cleanRawTitle, trTitle }) => {
+    const finalTitle = polishTurkishFinanceTitle(
+      trTitle || trTitleCache.get(cleanRawTitle) || translateEventTitleToTr(cleanRawTitle)
+    );
+    return {
+      id: String(e.id || `${dateKey}|${timeStr}|${e.country}|${finalTitle}`),
+      dateKey,
+      date: e.date,
+      time: timeStr,
+      country: e.country,
+      countryName: CAL_COUNTRY_NAMES_TR[e.country] || e.country,
+      importance,
+      title: finalTitle,
+      actual: formatCalendarNumberTr(e.actual, e.unit, e.scale),
+      forecast: formatCalendarNumberTr(e.forecast, e.unit, e.scale),
+      previous: formatCalendarNumberTr(e.previous, e.unit, e.scale)
+    };
+  });
+
+  events.sort((a, b) => a.date.localeCompare(b.date));
+  if (events.length > 0) {
+    calendarCache = { fetchedAt: now, events };
+  }
+  return calendarCache.events;
 }
 
 syncMarketData().catch(console.error);
 setInterval(() => {
   syncMarketData().catch(console.error);
-}, 10000);
+}, 5000);
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -2316,6 +3192,24 @@ const server = http.createServer(async (req, res) => {
     } catch (err) {
       res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
       res.end(JSON.stringify({ ok: false, error: err.message }));
+    }
+    return;
+  }
+
+  // API: Ekonomik Takvim (Investing.com tarzı ülke & önem derecesi filtreli canlı veri)
+  if (parsedUrl.pathname === '/api/calendar') {
+    const force = parsedUrl.searchParams.get('force') === '1';
+    try {
+      const events = await fetchEconomicCalendar(force);
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({
+        ok: true,
+        updatedAt: new Date(calendarCache.fetchedAt || Date.now()).toISOString(),
+        events
+      }));
+    } catch (err) {
+      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+      res.end(JSON.stringify({ ok: false, error: err.message, events: calendarCache.events || [] }));
     }
     return;
   }

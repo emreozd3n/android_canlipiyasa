@@ -762,17 +762,367 @@
       color: var(--accent);
     }
 
-    /* Alt Navigasyon Barı (Sabit & Kompakt Android Bottom Navigation) */
+    /* Alt Navigasyon Barı (Sabit & Kompakt 4 Sekmeli Android Bottom Navigation) */
     .bottom-nav {
       height: 46px;
       background: var(--bg-surface);
       border-top: 1px solid var(--border-color);
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       flex-shrink: 0;
       position: relative;
       z-index: 25;
       padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Ekonomik Takvim Stilleri (Investing.com TR Mobil Tarzı — Kompakt & Tam Ekran) */
+    .cal-sheet {
+      max-height: 96% !important;
+      height: 96%;
+      border-radius: 16px 16px 0 0 !important;
+    }
+
+    .cal-filter-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cal-filter-trigger.has-filters {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .cal-date-strip {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 12px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+    .cal-date-strip::-webkit-scrollbar { display: none; }
+
+    .cal-date-btn {
+      background: var(--bg-app);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cal-date-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .cal-active-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      background: var(--bg-app);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 10px;
+      color: var(--text-secondary);
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .cal-active-pills::-webkit-scrollbar { display: none; }
+
+    .cal-mini-pill {
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    /* Açılır Filtre Paneli (Investing.com Mobil Filtre Ekranı) */
+    .cal-filter-drawer {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      background: var(--bg-app);
+      overflow: hidden;
+    }
+
+    .cal-filter-drawer.open {
+      display: flex;
+    }
+
+    .cal-filter-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cal-filter-section-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cal-imp-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .cal-imp-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 8px 6px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .cal-imp-btn.active.imp-3 {
+      background: var(--down-bg);
+      color: var(--down-color);
+      border-color: var(--down-color);
+    }
+
+    .cal-imp-btn.active.imp-2 {
+      background: var(--delay-bg);
+      color: var(--delay-color);
+      border-color: var(--delay-color);
+    }
+
+    .cal-imp-btn.active.imp-1 {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .cal-quick-actions {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .cal-quick-btn {
+      flex: 1;
+      padding: 5px 6px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .cal-quick-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .cal-country-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .cal-country-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.12s ease;
+    }
+
+    .cal-country-item.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .cal-check {
+      width: 15px;
+      height: 15px;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      flex-shrink: 0;
+    }
+
+    .cal-country-item.active .cal-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .cal-filter-footer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-surface);
+      flex-shrink: 0;
+    }
+
+    .cal-apply-btn {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Investing.com Tarzı Kompakt Takvim Satırları */
+    .cal-day-header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: var(--bg-elevated);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--accent);
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 2px;
+    }
+
+    .cal-row {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--text-muted);
+      border-radius: 9px;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .cal-row.imp-3 { border-left-color: var(--down-color); }
+    .cal-row.imp-2 { border-left-color: var(--delay-color); }
+    .cal-row.imp-1 { border-left-color: var(--text-muted); }
+
+    .cal-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .cal-row-meta {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .cal-time-badge {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-primary);
+      background: var(--bg-chip);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .cal-stars {
+      font-size: 10px;
+      letter-spacing: 0.5px;
+    }
+    .cal-stars.imp-3 { color: var(--down-color); }
+    .cal-stars.imp-2 { color: var(--delay-color); }
+    .cal-stars.imp-1 { color: var(--text-muted); }
+
+    .cal-row-title {
+      font-size: 11.8px;
+      font-weight: 600;
+      color: var(--text-primary);
+      line-height: 1.3;
+    }
+
+    .cal-row-nums {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding-top: 3px;
+      border-top: 1px solid var(--border-color);
+      font-size: 10px;
+    }
+
+    .cal-num-cell {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .cal-num-lbl {
+      font-size: 9px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .cal-num-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-primary);
     }
 
     .nav-item {
@@ -1174,7 +1524,7 @@
       </div>
     </main>
 
-    <!-- Alt Navigasyon (Android) -->
+    <!-- Alt Navigasyon (Android - 4 Sekme) -->
     <nav class="bottom-nav">
       <button class="nav-item active" id="navWatchlist" onclick="closeAllSheets()">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
@@ -1183,6 +1533,10 @@
       <button class="nav-item" id="navManage" onclick="openSheet('manageSheet')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         <span>Enstrümanlar</span>
+      </button>
+      <button class="nav-item" id="navCalendar" onclick="openSheet('calendarSheet')">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Takvim</span>
       </button>
       <button class="nav-item" id="navSettings" onclick="openSheet('settingsSheet')">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1217,6 +1571,96 @@
         </div>
         <div class="sheet-body" id="manageListContainer">
           <!-- JS ile doldurulur -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         1B. EKONOMİK TAKVİM BOTTOM SHEET (Investing.com TR Tarzı — %100 Türkçe)
+         ======================================================================== -->
+    <div class="sheet-backdrop" id="calendarSheet" onclick="if(event.target===this) closeAllSheets()">
+      <div class="bottom-sheet cal-sheet">
+        <div class="sheet-header" style="padding:10px 14px;">
+          <div style="display:flex; flex-direction:column; gap:1px;">
+            <h2 style="font-size:14.5px;">Ekonomik Takvim</h2>
+            <span id="calSubtitle" style="font-size:10.5px; color:var(--text-secondary);">Yükleniyor...</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button class="cal-filter-trigger has-filters" id="calFilterToggleBtn" onclick="toggleCalFilterDrawer()">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              <span id="calFilterBtnLabel">Filtrele</span>
+            </button>
+            <button class="icon-btn" title="Takvimi Yenile" onclick="fetchEconomicCalendarData(true)">↻</button>
+            <button class="icon-btn" onclick="closeAllSheets()">✕</button>
+          </div>
+        </div>
+
+        <!-- Tarih Sekmeleri (Dün, Bugün, Yarın, Bu Hafta, Gelecek Hafta, Bu Ay) -->
+        <div class="cal-date-strip" id="calDateTabs">
+          <button class="cal-date-btn" data-range="yesterday" onclick="selectCalDateRange('yesterday')">Dün</button>
+          <button class="cal-date-btn active" data-range="today" onclick="selectCalDateRange('today')">Bugün</button>
+          <button class="cal-date-btn" data-range="tomorrow" onclick="selectCalDateRange('tomorrow')">Yarın</button>
+          <button class="cal-date-btn" data-range="thisWeek" onclick="selectCalDateRange('thisWeek')">Bu Hafta</button>
+          <button class="cal-date-btn" data-range="nextWeek" onclick="selectCalDateRange('nextWeek')">Gelecek Hafta</button>
+          <button class="cal-date-btn" data-range="thisMonth" onclick="selectCalDateRange('thisMonth')">Bu Ay</button>
+        </div>
+
+        <!-- Aktif Filtre Özeti Şeridi (Tıklayınca Filtreyi Açar) -->
+        <div class="cal-active-pills" id="calActiveSummaryBar" onclick="toggleCalFilterDrawer()" style="cursor:pointer;">
+          <!-- JS ile doldurulur -->
+        </div>
+
+        <!-- Açılır / Kapanır Investing.com Tarzı Filtre Paneli -->
+        <div class="cal-filter-drawer" id="calFilterDrawer">
+          <div class="cal-filter-scroll">
+            <div>
+              <div class="cal-filter-section-title">
+                <span>Önem Derecesi</span>
+                <span style="font-size:10px; font-weight:500; text-transform:none;">Çoklu seçim</span>
+              </div>
+              <div class="cal-imp-grid" id="calImportanceGroup">
+                <button class="cal-imp-btn imp-3 active" data-imp="3" onclick="toggleCalImportance(3)">
+                  <span style="font-size:12px;">★★★</span>
+                  <span>Yüksek</span>
+                </button>
+                <button class="cal-imp-btn imp-2 active" data-imp="2" onclick="toggleCalImportance(2)">
+                  <span style="font-size:12px;">★★☆</span>
+                  <span>Orta</span>
+                </button>
+                <button class="cal-imp-btn imp-1" data-imp="1" onclick="toggleCalImportance(1)">
+                  <span style="font-size:12px;">★☆☆</span>
+                  <span>Düşük</span>
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <div class="cal-filter-section-title">
+                <span>Ülkeler</span>
+                <span id="calCountryCountLbl" style="font-size:10px; color:var(--accent); text-transform:none;"></span>
+              </div>
+              <input type="text" id="calCountrySearch" class="sheet-search-input" style="margin-bottom:8px; padding:7px 10px; font-size:12px;" placeholder="Ülke ara (Örn: Türkiye, ABD, Almanya, Japonya)..." oninput="renderCalCountryGrid()" />
+              <div class="cal-quick-actions">
+                <button class="cal-quick-btn" onclick="selectCalCountriesPreset('ALL')">Tümünü Seç</button>
+                <button class="cal-quick-btn" onclick="selectCalCountriesPreset('POPULAR')">Popüler</button>
+                <button class="cal-quick-btn" onclick="selectCalCountriesPreset('NONE')">Temizle</button>
+              </div>
+              <div class="cal-country-grid" id="calCountryGrid">
+                <!-- JS ile 24+ ülke doldurulur -->
+              </div>
+            </div>
+          </div>
+
+          <div class="cal-filter-footer">
+            <button class="cal-apply-btn" onclick="toggleCalFilterDrawer(false)">Filtreyi Uygula</button>
+          </div>
+        </div>
+
+        <!-- Ekonomik Takvim Olay Listesi -->
+        <div class="sheet-body" id="calendarListContainer" style="padding:8px 12px 16px; gap:6px;">
+          <div style="text-align:center; padding:30px 12px; color:var(--text-secondary); font-size:12px;">
+            Ekonomik takvim yükleniyor...
+          </div>
         </div>
       </div>
     </div>
@@ -1461,7 +1905,7 @@
         const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         document.getElementById('lastUpdateClock').textContent = `Son: ${timeStr}`;
         document.getElementById('toolbarSyncText').textContent = `Veri Botu Aktif • Tarama #${data.fetchCount} (${timeStr})`;
-        document.getElementById('botDiagText').textContent = `Tarama #${data.fetchCount} • Yahoo: ${data.sources?.yahoo?.ok ? 'Aktif' : 'Beklemede'} • Serbest Piyasa: ${data.sources?.truncgil?.ok ? 'Aktif' : 'Beklemede'} • Binance Top 50: ${data.sources?.binance?.ok ? 'Aktif' : 'Beklemede'}`;
+        document.getElementById('botDiagText').textContent = `Tarama #${data.fetchCount} • Doviz.com: ${data.sources?.dovizcom?.ok ? 'Aktif' : 'Beklemede'} • TradingView: ${data.sources?.tradingview?.ok ? 'Aktif' : 'Beklemede'} • CMC/OKX: ${(data.sources?.cmc?.ok || data.sources?.okx?.ok) ? 'Aktif' : 'Beklemede'}`;
 
         renderWatchlist();
       } catch (err) {
@@ -2043,17 +2487,374 @@
     }
 
     // ============================================================================
+    // EKONOMİK TAKVİM (INVESTING.COM TR TARZI — %100 TÜRKÇE, 24+ ÜLKE & ÖNEM FİLTRELİ)
+    // ============================================================================
+    const STORAGE_KEY_CAL_COUNTRIES = 'canlipiyasa_cal_countries_v2';
+    const STORAGE_KEY_CAL_IMPORTANCE = 'canlipiyasa_cal_imp_v2';
+
+    const CAL_COUNTRIES = [
+      { code: 'TR', name: 'Türkiye', flag: '🇹🇷' },
+      { code: 'US', name: 'ABD', flag: '🇺🇸' },
+      { code: 'EU', name: 'Euro Bölgesi', flag: '🇪🇺' },
+      { code: 'DE', name: 'Almanya', flag: '🇩🇪' },
+      { code: 'GB', name: 'İngiltere', flag: '🇬🇧' },
+      { code: 'FR', name: 'Fransa', flag: '🇫🇷' },
+      { code: 'IT', name: 'İtalya', flag: '🇮🇹' },
+      { code: 'ES', name: 'İspanya', flag: '🇪🇸' },
+      { code: 'CH', name: 'İsviçre', flag: '🇨🇭' },
+      { code: 'JP', name: 'Japonya', flag: '🇯🇵' },
+      { code: 'CN', name: 'Çin', flag: '🇨🇳' },
+      { code: 'CA', name: 'Kanada', flag: '🇨🇦' },
+      { code: 'AU', name: 'Avustralya', flag: '🇦🇺' },
+      { code: 'KR', name: 'Güney Kore', flag: '🇰🇷' },
+      { code: 'IN', name: 'Hindistan', flag: '🇮🇳' },
+      { code: 'BR', name: 'Brezilya', flag: '🇧🇷' },
+      { code: 'RU', name: 'Rusya', flag: '🇷🇺' },
+      { code: 'MX', name: 'Meksika', flag: '🇲🇽' },
+      { code: 'ZA', name: 'Güney Afrika', flag: '🇿🇦' },
+      { code: 'SA', name: 'Suudi Arabistan', flag: '🇸🇦' },
+      { code: 'SE', name: 'İsveç', flag: '🇸🇪' },
+      { code: 'NO', name: 'Norveç', flag: '🇳🇴' },
+      { code: 'ID', name: 'Endonezya', flag: '🇮🇩' },
+      { code: 'AR', name: 'Arjantin', flag: '🇦🇷' }
+    ];
+
+    const CAL_COUNTRY_MAP = Object.fromEntries(CAL_COUNTRIES.map(c => [c.code, c]));
+    const POPULAR_COUNTRIES = ['TR', 'US', 'EU', 'GB', 'DE'];
+
+    let calEvents = [];
+    let calLoadedOnce = false;
+    let calDateRange = 'today';
+    let calFilterOpen = false;
+
+    let calSelectedCountries = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_CAL_COUNTRIES) || 'null');
+        if (Array.isArray(saved)) return saved;
+      } catch (e) {}
+      return [...POPULAR_COUNTRIES];
+    })();
+
+    let calSelectedImportance = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_CAL_IMPORTANCE) || 'null');
+        if (Array.isArray(saved) && saved.length > 0) return saved;
+      } catch (e) {}
+      return [3, 2];
+    })();
+
+    function saveCalFilters() {
+      localStorage.setItem(STORAGE_KEY_CAL_COUNTRIES, JSON.stringify(calSelectedCountries));
+      localStorage.setItem(STORAGE_KEY_CAL_IMPORTANCE, JSON.stringify(calSelectedImportance));
+    }
+
+    function toggleCalFilterDrawer(forceState) {
+      calFilterOpen = typeof forceState === 'boolean' ? forceState : !calFilterOpen;
+      const drawer = document.getElementById('calFilterDrawer');
+      const list = document.getElementById('calendarListContainer');
+      const btn = document.getElementById('calFilterToggleBtn');
+      if (drawer) drawer.classList.toggle('open', calFilterOpen);
+      if (list) list.style.display = calFilterOpen ? 'none' : 'flex';
+      if (btn) btn.classList.toggle('has-filters', calFilterOpen || calSelectedCountries.length > 0);
+      if (calFilterOpen) {
+        renderCalFilterBars();
+      } else {
+        renderCalFilterBars();
+        renderEconomicCalendar();
+      }
+    }
+
+    function renderCalFilterBars() {
+      document.querySelectorAll('#calDateTabs .cal-date-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-range') === calDateRange);
+      });
+
+      document.querySelectorAll('#calImportanceGroup .cal-imp-btn').forEach(btn => {
+        const lvl = Number(btn.getAttribute('data-imp'));
+        btn.classList.toggle('active', calSelectedImportance.includes(lvl));
+      });
+
+      // Üst özet şeridi
+      const summaryBar = document.getElementById('calActiveSummaryBar');
+      const btnLabel = document.getElementById('calFilterBtnLabel');
+      const isAllCountries = calSelectedCountries.length === 0 || calSelectedCountries.length >= CAL_COUNTRIES.length;
+      const impLabels = [...calSelectedImportance].sort((a, b) => b - a).map(l => l === 3 ? '★★★' : (l === 2 ? '★★' : '★')).join(' ');
+
+      if (btnLabel) {
+        btnLabel.textContent = calFilterOpen ? 'Kapat' : `Filtrele (${isAllCountries ? 'Tümü' : calSelectedCountries.length + ' Ülke'})`;
+      }
+
+      if (summaryBar) {
+        const countryPills = isAllCountries
+          ? `<span class="cal-mini-pill">🌐 Tüm Ülkeler (${CAL_COUNTRIES.length})</span>`
+          : calSelectedCountries.slice(0, 6).map(code => {
+              const c = CAL_COUNTRY_MAP[code] || { flag: '🌐', name: code };
+              return `<span class="cal-mini-pill">${c.flag} ${c.name}</span>`;
+            }).join('') + (calSelectedCountries.length > 6 ? `<span class="cal-mini-pill">+${calSelectedCountries.length - 6}</span>` : '');
+
+        summaryBar.innerHTML = `
+          <span class="cal-mini-pill" style="color:var(--delay-color);">${impLabels}</span>
+          ${countryPills}
+        `;
+      }
+
+      renderCalCountryGrid();
+    }
+
+    function renderCalCountryGrid() {
+      const grid = document.getElementById('calCountryGrid');
+      const countLbl = document.getElementById('calCountryCountLbl');
+      if (!grid) return;
+
+      const query = (document.getElementById('calCountrySearch')?.value || '').trim().toLowerCase();
+      const isAllSelected = calSelectedCountries.length === 0;
+
+      if (countLbl) {
+        countLbl.textContent = isAllSelected
+          ? `Tümü (${CAL_COUNTRIES.length} ülke)`
+          : `${calSelectedCountries.length} / ${CAL_COUNTRIES.length} seçili`;
+      }
+
+      const list = CAL_COUNTRIES.filter(c =>
+        !query || c.name.toLowerCase().includes(query) || c.code.toLowerCase().includes(query)
+      );
+
+      grid.innerHTML = list.map(c => {
+        const checked = isAllSelected || calSelectedCountries.includes(c.code);
+        return `
+          <button class="cal-country-item ${checked ? 'active' : ''}" onclick="toggleCalCountry('${c.code}')">
+            <span style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${c.flag} ${c.name}</span>
+            <span class="cal-check">${checked ? '✓' : ''}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCalCountriesPreset(mode) {
+      if (mode === 'ALL') {
+        calSelectedCountries = CAL_COUNTRIES.map(c => c.code);
+      } else if (mode === 'POPULAR') {
+        calSelectedCountries = [...POPULAR_COUNTRIES];
+      } else if (mode === 'NONE') {
+        calSelectedCountries = ['TR']; // En az 1 ülke veya boş olmasın diye Türkiye seçili kalsın, kullanıcı diğerlerini ekleyebilsin
+      }
+      saveCalFilters();
+      renderCalFilterBars();
+      renderEconomicCalendar();
+    }
+
+    function selectCalDateRange(range) {
+      calDateRange = range;
+      if (calFilterOpen) toggleCalFilterDrawer(false);
+      renderCalFilterBars();
+      renderEconomicCalendar();
+    }
+
+    function toggleCalImportance(level) {
+      const idx = calSelectedImportance.indexOf(level);
+      if (idx >= 0) {
+        if (calSelectedImportance.length > 1) {
+          calSelectedImportance.splice(idx, 1);
+        }
+      } else {
+        calSelectedImportance.push(level);
+      }
+      saveCalFilters();
+      renderCalFilterBars();
+      renderEconomicCalendar();
+    }
+
+    function toggleCalCountry(code) {
+      // Eğer "tümü" (boş dizi) modundaysak önce tüm kodları doldurup sonra tıklananı çıkar
+      if (calSelectedCountries.length === 0) {
+        calSelectedCountries = CAL_COUNTRIES.map(c => c.code);
+      }
+      const idx = calSelectedCountries.indexOf(code);
+      if (idx >= 0) {
+        if (calSelectedCountries.length > 1) {
+          calSelectedCountries.splice(idx, 1);
+        }
+      } else {
+        calSelectedCountries.push(code);
+      }
+      saveCalFilters();
+      renderCalFilterBars();
+      renderEconomicCalendar();
+    }
+
+    function parseTrNum(val) {
+      if (!val || typeof val !== 'string') return NaN;
+      const cleaned = val.replace(/[^0-9,.-]/g, '').replace(/\./g, '').replace(',', '.');
+      return parseFloat(cleaned);
+    }
+
+    function formatDateKeyLocal(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    async function fetchEconomicCalendarData(force = false) {
+      const listEl = document.getElementById('calendarListContainer');
+      if (!calLoadedOnce && listEl) {
+        listEl.innerHTML = `<div style="text-align:center; padding:32px 12px; color:var(--text-secondary); font-size:12px;">Türkçe ekonomik takvim verileri yükleniyor...</div>`;
+      }
+      try {
+        const url = force ? '/api/calendar?force=1' : '/api/calendar';
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.events)) {
+          calEvents = data.events;
+          calLoadedOnce = true;
+          // Bugün hiç veri yoksa (örneğin hafta sonu) otomatik Bu Hafta'ya geç
+          const todayKey = formatDateKeyLocal(new Date());
+          if (calDateRange === 'today' && !calEvents.some(e => e.dateKey === todayKey)) {
+            calDateRange = 'thisWeek';
+            renderCalFilterBars();
+          }
+          renderEconomicCalendar();
+        }
+      } catch (err) {
+        if (listEl && !calLoadedOnce) {
+          listEl.innerHTML = `<div style="text-align:center; padding:28px 12px; color:var(--down-color); font-size:12px;">Takvim verisi alınamadı. Yenile butonunu deneyin.</div>`;
+        }
+      }
+    }
+
+    function renderEconomicCalendar() {
+      const container = document.getElementById('calendarListContainer');
+      const subEl = document.getElementById('calSubtitle');
+      if (!container) return;
+
+      const now = new Date();
+      const dayMs = 86400000;
+      const todayBase = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const yesterdayKey = formatDateKeyLocal(new Date(todayBase.getTime() - dayMs));
+      const todayKey = formatDateKeyLocal(todayBase);
+      const tomorrowKey = formatDateKeyLocal(new Date(todayBase.getTime() + dayMs));
+
+      const dow = (todayBase.getDay() + 6) % 7; // Pazartesi = 0
+      const weekStart = new Date(todayBase.getTime() - dow * dayMs);
+      const weekEnd = new Date(weekStart.getTime() + 6 * dayMs);
+      const nextWeekStart = new Date(weekStart.getTime() + 7 * dayMs);
+      const nextWeekEnd = new Date(nextWeekStart.getTime() + 6 * dayMs);
+
+      const weekStartKey = formatDateKeyLocal(weekStart);
+      const weekEndKey = formatDateKeyLocal(weekEnd);
+      const nextWeekStartKey = formatDateKeyLocal(nextWeekStart);
+      const nextWeekEndKey = formatDateKeyLocal(nextWeekEnd);
+
+      const filterAllCountries = calSelectedCountries.length === 0 || calSelectedCountries.length >= CAL_COUNTRIES.length;
+
+      const filtered = calEvents.filter(ev => {
+        const dk = ev.dateKey || (ev.date ? ev.date.slice(0, 10) : '');
+        if (calDateRange === 'yesterday' && dk !== yesterdayKey) return false;
+        if (calDateRange === 'today' && dk !== todayKey) return false;
+        if (calDateRange === 'tomorrow' && dk !== tomorrowKey) return false;
+        if (calDateRange === 'thisWeek' && (dk < weekStartKey || dk > weekEndKey)) return false;
+        if (calDateRange === 'nextWeek' && (dk < nextWeekStartKey || dk > nextWeekEndKey)) return false;
+        // 'thisMonth' tüm ay verisini gösterir
+        if (!calSelectedImportance.includes(ev.importance)) return false;
+        if (!filterAllCountries && !calSelectedCountries.includes(ev.country)) return false;
+        return true;
+      });
+
+      if (subEl) {
+        subEl.textContent = `${filtered.length} ekonomik veri listeleniyor`;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:32px 14px; color:var(--text-secondary); font-size:12px; background:var(--bg-surface); border-radius:12px; border:1px dashed var(--border-strong);">
+            Seçili tarih ve filtrelerde ekonomik veri bulunmuyor.<br/>
+            <button class="cal-filter-trigger has-filters" style="margin-top:10px;" onclick="selectCalDateRange('thisWeek')">Bu Haftayı Göster</button>
+          </div>
+        `;
+        return;
+      }
+
+      // Günlere göre grupla
+      const groups = new Map();
+      for (const ev of filtered) {
+        const dk = ev.dateKey || ev.date.slice(0, 10);
+        const [y, m, d] = dk.split('-').map(Number);
+        const dObj = new Date(y, m - 1, d);
+        const dayLabel = dObj.toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+        if (!groups.has(dayLabel)) groups.set(dayLabel, []);
+        groups.get(dayLabel).push(ev);
+      }
+
+      let html = '';
+      for (const [dayLabel, list] of groups.entries()) {
+        html += `<div class="cal-day-header"><span>${dayLabel}</span><span>${list.length} veri</span></div>`;
+        html += list.map(ev => {
+          const cInfo = CAL_COUNTRY_MAP[ev.country] || { flag: '🌐', name: ev.countryName || ev.country };
+          const timeStr = ev.time || new Date(ev.date).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
+          const stars = ev.importance === 3 ? '★★★' : (ev.importance === 2 ? '★★☆' : '★☆☆');
+
+          const actStr = ev.actual || '--';
+          const fcStr = ev.forecast || '--';
+          const prevStr = ev.previous || '--';
+
+          let actualColor = 'var(--text-primary)';
+          const actNum = parseTrNum(ev.actual);
+          const fcNum = parseTrNum(ev.forecast);
+          if (!isNaN(actNum) && !isNaN(fcNum)) {
+            if (actNum > fcNum) actualColor = 'var(--up-color)';
+            else if (actNum < fcNum) actualColor = 'var(--down-color)';
+          }
+
+          return `
+            <div class="cal-row imp-${ev.importance}">
+              <div class="cal-row-top">
+                <div class="cal-row-meta">
+                  <span class="cal-time-badge">${timeStr}</span>
+                  <span>${cInfo.flag} ${ev.countryName || cInfo.name}</span>
+                </div>
+                <span class="cal-stars imp-${ev.importance}" title="Önem Derecesi: ${ev.importance}/3">${stars}</span>
+              </div>
+              <div class="cal-row-title">${ev.title}</div>
+              <div class="cal-row-nums">
+                <div class="cal-num-cell">
+                  <span class="cal-num-lbl">Gerç:</span>
+                  <span class="cal-num-val" style="color:${actualColor};">${actStr}</span>
+                </div>
+                <div class="cal-num-cell">
+                  <span class="cal-num-lbl">Bekl:</span>
+                  <span class="cal-num-val">${fcStr}</span>
+                </div>
+                <div class="cal-num-cell">
+                  <span class="cal-num-lbl">Önc:</span>
+                  <span class="cal-num-val" style="color:var(--text-secondary);">${prevStr}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      container.innerHTML = html;
+    }
+
+    // ============================================================================
     // SHEET (MODAL) KONTROLLERİ
     // ============================================================================
     function openSheet(sheetId) {
       closeAllSheets();
       if (sheetId === 'manageSheet') {
-        // Ana ekranda spesifik bir sekme seçiliyse modal da o sekmeyle açılsın; "Tümü" seçiliyse ilk kırılım olan "Altın & Emtia" ile açılsın
         selectedManageCategory = (selectedCategory && selectedCategory !== 'ALL') ? selectedCategory : 'Emtia & Altın';
         const searchInput = document.getElementById('instrumentSearchInput');
         if (searchInput) searchInput.value = '';
         renderManageList();
         document.getElementById('navManage').classList.add('active');
+        document.getElementById('navWatchlist').classList.remove('active');
+      } else if (sheetId === 'calendarSheet') {
+        toggleCalFilterDrawer(false);
+        renderCalFilterBars();
+        if (!calLoadedOnce) {
+          fetchEconomicCalendarData(false);
+        } else {
+          renderEconomicCalendar();
+        }
+        document.getElementById('navCalendar').classList.add('active');
         document.getElementById('navWatchlist').classList.remove('active');
       } else if (sheetId === 'settingsSheet') {
         document.getElementById('navSettings').classList.add('active');
@@ -2066,6 +2867,7 @@
       document.querySelectorAll('.sheet-backdrop').forEach(el => el.classList.remove('open'));
       document.getElementById('navWatchlist').classList.add('active');
       document.getElementById('navManage').classList.remove('active');
+      document.getElementById('navCalendar')?.classList.remove('active');
       document.getElementById('navSettings').classList.remove('active');
     }
 

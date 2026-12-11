@@ -99,6 +99,22 @@ class MainActivity : AppCompatActivity() {
                     )
                 }
 
+                if (path == "/api/calendar") {
+                    val force = uri.getQueryParameter("force") == "1"
+                    val jsonBytes = marketBot.getCalendarJson(force).toByteArray(Charsets.UTF_8)
+                    return WebResourceResponse(
+                        "application/json",
+                        "UTF-8",
+                        200,
+                        "OK",
+                        mapOf(
+                            "Access-Control-Allow-Origin" to "*",
+                            "Cache-Control" to "no-store"
+                        ),
+                        ByteArrayInputStream(jsonBytes)
+                    )
+                }
+
                 // 2. Statik uygulama dosyaları (index.html, logo.png, manifest.json vb.)
                 val assetRelPath = if (path == "/" || path.isEmpty()) "index.html" else path.trimStart('/')
                 return try {
