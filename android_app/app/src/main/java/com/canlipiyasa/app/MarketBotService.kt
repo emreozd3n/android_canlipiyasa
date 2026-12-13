@@ -21,8 +21,10 @@ import java.util.concurrent.Executors
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 import java.util.regex.Pattern
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.sin
 
 /**
@@ -55,7 +57,14 @@ class MarketBotService(private val context: Context) {
     @Volatile private var truncgilOk = false
     @Volatile private var yahooOk = false
 
+    // v3: Fiyat Alarmı Motoru (Android Bildirim Çubuğu Desteği)
+    var onAlertTriggered: ((title: String, body: String, notifId: Int) -> Unit)? = null
+    private val alertLock = Any()
+    private var activeAlerts = ArrayList<JSONObject>()
+    private val triggeredAlertIds = ArrayList<String>()
+
     init {
+        loadSavedAlerts()
         val rawCatalog = context.assets.open("catalog.json").bufferedReader().use { it.readText() }
         catalogArray = JSONArray(rawCatalog)
 
@@ -127,7 +136,113 @@ class MarketBotService(private val context: Context) {
             quotesObj.put(k, v)
         }
         root.put("quotes", quotesObj)
+
+        synchronized(alertLock) {
+            val trigArr = JSONArray()
+            for (tid in triggeredAlertIds) trigArr.put(tid)
+            root.put("triggeredAlertIds", trigArr)
+        }
         return root.toString()
+    }
+
+    fun syncAlertsFromJson(alertsJson: String) {
+        synchronized(alertLock) {
+            try {
+                val arr = JSONArray(alertsJson)
+                val list = ArrayList<JSONObject>()
+                for (i in 0 until arr.length()) {
+                    list.add(arr.getJSONObject(i))
+                }
+                activeAlerts = list
+                context.getSharedPreferences("canlipiyasa_alerts_prefs", Context.MODE_PRIVATE)
+                    .edit()
+                    .putString("alerts_json", alertsJson)
+                    .apply()
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun loadSavedAlerts() {
+        synchronized(alertLock) {
+            try {
+                val raw = context.getSharedPreferences("canlipiyasa_alerts_prefs", Context.MODE_PRIVATE)
+                    .getString("alerts_json", "[]") ?: "[]"
+                val arr = JSONArray(raw)
+                val list = ArrayList<JSONObject>()
+                for (i in 0 until arr.length()) {
+                    list.add(arr.getJSONObject(i))
+                }
+                activeAlerts = list
+            } catch (_: Exception) {}
+        }
+    }
+
+    private fun checkPriceAlerts() {
+        val toFire = ArrayList<Triple<String, String, Int>>()
+        synchronized(alertLock) {
+            var changed = false
+            for (a in activeAlerts) {
+                val enabled = a.optBoolean("enabled", true)
+                val triggered = a.optBoolean("triggered", false)
+                if (!enabled || triggered) continue
+
+                val instId = a.optString("instrumentId", "")
+                val quote = quotesMap[instId] ?: continue
+                val cur = quote.optDouble("price", 0.0)
+                if (cur <= 0.0) continue
+
+                val target = a.optDouble("target", 0.0)
+                if (target <= 0.0) continue
+                val op = a.optString("op", ">=")
+                val decimals = a.optInt("decimals", 2)
+                val prev = a.optDouble("lastPrice", cur).let { if (it > 0.0) it else cur }
+
+                val hit = when (op) {
+                    "<=" -> cur <= target
+                    ">=" -> cur >= target
+                    "=" -> {
+                        val tol = max(10.0.pow(-decimals.toDouble()) * 0.5, target * 0.0002)
+                        val exact = abs(cur - target) <= tol
+                        val crossed = (prev < target && cur >= target) || (prev > target && cur <= target)
+                        exact || crossed
+                    }
+                    else -> false
+                }
+
+                a.put("lastPrice", cur)
+                if (hit) {
+                    a.put("triggered", true)
+                    a.put("enabled", false)
+                    changed = true
+                    val alertId = a.optString("id", "")
+                    if (alertId.isNotEmpty() && !triggeredAlertIds.contains(alertId)) {
+                        triggeredAlertIds.add(alertId)
+                    }
+                    val name = a.optString("name", instId)
+                    val unit = a.optString("unit", "")
+                    val opSym = when (op) { "<=" -> "≤"; ">=" -> "≥"; else -> "=" }
+                    val fmtStr = "%.${decimals}f"
+                    val curStr = String.format(Locale("tr", "TR"), fmtStr, cur) + (if (unit.isNotEmpty()) " $unit" else "")
+                    val tgtStr = String.format(Locale("tr", "TR"), fmtStr, target) + (if (unit.isNotEmpty()) " $unit" else "")
+                    val title = "🔔 Fiyat Alarmı: $name"
+                    val body = "$name hedefe ulaştı ($opSym $tgtStr). Güncel fiyat: $curStr"
+                    toFire.add(Triple(title, body, (alertId.hashCode() and 0x7FFFFFFF)))
+                }
+            }
+            if (changed) {
+                val arr = JSONArray()
+                for (a in activeAlerts) arr.put(a)
+                context.getSharedPreferences("canlipiyasa_alerts_prefs", Context.MODE_PRIVATE)
+                    .edit()
+                    .putString("alerts_json", arr.toString())
+                    .apply()
+            }
+        }
+        for ((t, b, nid) in toFire) {
+            try {
+                onAlertTriggered?.invoke(t, b, nid)
+            } catch (_: Exception) {}
+        }
     }
 
     fun getHistoryJson(id: String): String {
@@ -904,6 +1019,7 @@ class MarketBotService(private val context: Context) {
 
         lastFetchTimeIso = nowIso
         fetchCount += 1
+        checkPriceAlerts()
     }
 
     private fun fetchTradingViewBatch(): Map<String, JSONObject> {

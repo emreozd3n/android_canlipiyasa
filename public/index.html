@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CanlıPiyasa — Reklamsız Anlık Piyasa Takip</title>
-  <link rel="icon" type="image/png" href="/logo.png" />
-  <link rel="apple-touch-icon" href="/logo.png" />
+  <title>Makrovis — Reklamsız Anlık Piyasa Takip</title>
+  <link rel="icon" type="image/png" href="/logo.png?v=3" />
+  <link rel="apple-touch-icon" href="/logo.png?v=3" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#0A0B0E" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -20,6 +20,7 @@
        ========================================================================== */
     :root,
     [data-theme="oled-dark"] {
+      --font-scale: 1;
       --bg-outer: #050507;
       --bg-app: #0A0B0E;
       --bg-surface: #12141A;
@@ -541,13 +542,104 @@
       border-color: var(--border-strong);
     }
 
-    .quote-card.dragging-card {
-      z-index: 30;
-      border-color: var(--accent);
-      background: var(--bg-elevated);
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.6);
-      transform: scale(1.018);
-      opacity: 0.96;
+    /* ==========================================================================
+       YÜKSELME & GÖLGE EFEKTİ (ELEVATION) + HEDEF ALAN GÖSTERGESİ (DROP INDICATOR)
+       ========================================================================== */
+    .floating-drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none !important;
+      margin: 0 !important;
+      background: var(--bg-elevated) !important;
+      border: 1.5px solid var(--accent) !important;
+      border-radius: 11px;
+      box-shadow:
+        0 24px 48px -6px rgba(0, 0, 0, 0.68),
+        0 12px 22px -4px rgba(0, 0, 0, 0.46),
+        0 0 0 3px var(--accent-soft) !important;
+      transform: scale(1.04);
+      transform-origin: center center;
+      will-change: top, left, transform, box-shadow;
+      transition: transform 170ms cubic-bezier(0.2, 0.9, 0.2, 1), box-shadow 170ms ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    [data-theme="pure-light"] .floating-drag-ghost {
+      box-shadow:
+        0 22px 44px -6px rgba(15, 23, 42, 0.26),
+        0 10px 20px -4px rgba(15, 23, 42, 0.16),
+        0 0 0 3px var(--accent-soft) !important;
+    }
+
+    .floating-drag-ghost .drag-grip {
+      color: var(--accent) !important;
+      opacity: 1 !important;
+    }
+
+    /* Sürükleme sırasında diğer kartları hafifçe geriye iterek yükseklik kontrastını güçlendir */
+    .is-reordering-list .swipe-row:not(.drop-target-slot) {
+      opacity: 0.92;
+      transition: opacity 160ms ease;
+    }
+
+    /* Hedef Alan Göstergesi (Açılan Boşluk + Ortada Parlak İnce Hedef Çizgisi) */
+    .swipe-row.drop-target-slot {
+      position: relative;
+      background: transparent !important;
+      overflow: visible !important;
+      pointer-events: none;
+    }
+
+    .swipe-row.drop-target-slot > .quote-card,
+    .swipe-row.drop-target-slot > .list-swipe-card,
+    .swipe-row.drop-target-slot > .swipe-actions-bg {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    /* Açılan boşluk alanı (yumuşak hedef yuva) */
+    .swipe-row.drop-target-slot::before {
+      content: '';
+      position: absolute;
+      inset: 2px 0;
+      border-radius: 11px;
+      background: var(--accent-soft);
+      border: 1.5px dashed var(--accent);
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    /* Arada oluşan belirgin ince hedef çizgisi + uç noktası vurgusu */
+    .swipe-row.drop-target-slot::after {
+      content: '';
+      position: absolute;
+      left: 6px;
+      right: 6px;
+      top: 50%;
+      height: 2.5px;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow:
+        0 0 10px var(--accent),
+        -4px 0 0 2px var(--accent),
+        4px 0 0 2px var(--accent);
+      pointer-events: none;
+    }
+
+    .swipe-row.flip-animating {
+      will-change: transform;
+    }
+
+    .quote-card.drop-settle,
+    .list-swipe-card.drop-settle {
+      animation: dropSettleGlow 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes dropSettleGlow {
+      0% { border-color: var(--accent); box-shadow: 0 6px 18px var(--accent-soft); }
+      100% { border-color: var(--border-color); }
     }
 
     .drag-grip {
@@ -762,13 +854,13 @@
       color: var(--accent);
     }
 
-    /* Alt Navigasyon Barı (Sabit & Kompakt 4 Sekmeli Android Bottom Navigation) */
+    /* Alt Navigasyon Barı (Sabit & Kompakt 5 Sekmeli Android Bottom Navigation) */
     .bottom-nav {
-      height: 46px;
+      height: 49px;
       background: var(--bg-surface);
       border-top: 1px solid var(--border-color);
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       flex-shrink: 0;
       position: relative;
       z-index: 25;
@@ -1444,6 +1536,532 @@
       font-size: 12px;
       font-weight: 700;
     }
+
+    /* ==========================================================================
+       v3: YAZI BOYUTU ÖLÇEKLEME (--font-scale)
+       ========================================================================== */
+    .quote-name { font-size: calc(12.5px * var(--font-scale)); }
+    .quote-price { font-size: calc(13px * var(--font-scale)); }
+    .quote-bottom-row { font-size: calc(9.8px * var(--font-scale)); }
+    .quote-code { font-size: calc(9.5px * var(--font-scale)); }
+    .quote-spread { font-size: calc(9.5px * var(--font-scale)); }
+    .change-pill { font-size: calc(9.8px * var(--font-scale)); }
+    .cat-tab { font-size: calc(11px * var(--font-scale)); }
+    .cal-row-title { font-size: calc(12.2px * var(--font-scale)); }
+    .cal-num-val { font-size: calc(11.2px * var(--font-scale)); }
+    .settings-row-title { font-size: calc(13.5px * var(--font-scale)); }
+    .settings-row-sub { font-size: calc(11px * var(--font-scale)); }
+    .info-article { font-size: calc(12.5px * var(--font-scale)); }
+
+    /* ==========================================================================
+       v3: SOLA / SAĞA KAYDIRILABİLİR ENSTRÜMAN KARTI (SWIPE ACTIONS)
+       ========================================================================== */
+    .swipe-row {
+      position: relative;
+      border-radius: 11px;
+      overflow: hidden;
+      background: var(--bg-app);
+      touch-action: pan-y;
+    }
+
+    .swipe-actions-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      border-radius: 11px;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .swipe-action-btn {
+      width: 90px;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #FFFFFF;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: filter 0.15s ease;
+    }
+
+    .swipe-action-btn:active {
+      filter: brightness(0.9);
+    }
+
+    .swipe-action-btn.star-btn {
+      background: linear-gradient(135deg, #D97706, #F59E0B);
+      align-items: center;
+    }
+
+    .swipe-action-btn.alarm-btn {
+      background: linear-gradient(135deg, #2563EB, #3B82F6);
+      align-items: center;
+    }
+
+    .swipe-action-btn.delete-btn {
+      background: linear-gradient(135deg, #DC2626, #EF4444);
+      align-items: center;
+    }
+
+    .swipe-action-btn.add-inst-btn {
+      background: linear-gradient(135deg, #059669, #10B981);
+      align-items: center;
+    }
+
+    .list-swipe-card {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 9px 10px;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      will-change: transform;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .list-swipe-card.active-list {
+      border-color: #F59E0B;
+      background: var(--bg-elevated);
+    }
+
+    .list-swipe-card.dragging-card {
+      z-index: 40;
+      border-color: var(--accent) !important;
+      background: var(--bg-elevated);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65), 0 0 0 2px var(--accent-soft);
+      transform: scale(1.032) !important;
+      opacity: 0.97;
+      animation: dragLiftPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .swipe-row.swiping .list-swipe-card {
+      transition: none !important;
+    }
+
+    .swipe-row .quote-card {
+      position: relative;
+      z-index: 2;
+      will-change: transform;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .swipe-row.swiping .quote-card {
+      transition: none !important;
+    }
+
+    .card-mini-indicators {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      margin-left: 2px;
+      flex-shrink: 0;
+    }
+
+    .mini-ind-star {
+      color: #F59E0B;
+      font-size: 10.5px;
+      line-height: 1;
+    }
+
+    .mini-ind-alarm {
+      color: var(--accent);
+      font-size: 10px;
+      line-height: 1;
+    }
+
+    /* Özel Takip Listesi Sekme Stili */
+    .cat-tab.user-list-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-color: rgba(245, 158, 11, 0.32);
+    }
+
+    .cat-tab.user-list-tab.active {
+      background: #D97706;
+      border-color: #D97706;
+      color: #FFFFFF;
+    }
+
+    .cat-tab.add-list-tab {
+      border-style: dashed;
+      border-color: var(--border-strong);
+      color: var(--accent);
+      background: transparent;
+    }
+
+    /* ==========================================================================
+       v3: AYARLAR MENÜSÜ & ALT SAYFALARI
+       ========================================================================== */
+    .settings-menu-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 11px 13px;
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .settings-row:hover, .settings-row:active {
+      background: var(--bg-surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .settings-row-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .settings-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .settings-icon-box.gold { background: rgba(245, 158, 11, 0.16); color: #F59E0B; }
+    .settings-icon-box.green { background: var(--up-bg); color: var(--up-color); }
+    .settings-icon-box.danger { background: var(--down-bg); color: var(--down-color); }
+
+    .settings-row-text {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .settings-row-title {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .settings-row-sub {
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .settings-chevron {
+      color: var(--text-muted);
+      font-size: 16px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .settings-badge-count {
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    /* Yazı Boyutu Kontrol Kartı */
+    .font-size-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .font-size-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .font-step-btn {
+      width: 38px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-chip);
+      color: var(--text-primary);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .font-step-btn:active { background: var(--accent); color: #FFF; }
+
+    .font-presets {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .font-preset-btn {
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-app);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .font-preset-btn.active {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .font-preview-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .info-article {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-article h3 {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .info-article p {
+      color: var(--text-secondary);
+    }
+
+    .trust-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: var(--up-bg);
+      color: var(--up-color);
+      font-weight: 700;
+      font-size: 11.5px;
+      width: fit-content;
+    }
+
+    /* ==========================================================================
+       v3: FİYAT ALARMI & TAKİP LİSTESİ MODALLARI + BİLDİRİM BANNER
+       ========================================================================== */
+    .op-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .op-btn {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 11px;
+      padding: 10px 6px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s ease;
+    }
+
+    .op-btn .op-sym {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .op-btn .op-lbl {
+      font-size: 10px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .op-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .op-btn.active .op-lbl {
+      color: var(--accent);
+    }
+
+    .pct-quick-row {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+
+    .pct-quick-btn {
+      background: var(--bg-chip);
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      padding: 6px 2px;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pct-quick-btn:active {
+      background: var(--accent);
+      color: #FFF;
+    }
+
+    .primary-full-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 11px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    .primary-full-btn:active { opacity: 0.88; }
+    .primary-full-btn.danger { background: var(--down-color); }
+
+    .list-pick-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 11px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .list-pick-row.checked {
+      border-color: #F59E0B;
+      background: rgba(245, 158, 11, 0.1);
+    }
+
+    .list-check-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    .list-pick-row.checked .list-check-box {
+      background: #F59E0B;
+      border-color: #F59E0B;
+    }
+
+    /* Uygulama İçi Bildirim Çubuğu Banner (Web & Android Anlık Geri Bildirim) */
+    .inapp-notif-banner {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 999;
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--accent);
+      border-radius: 13px;
+      padding: 11px 13px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      gap: 10px;
+      animation: notifSlideDown 0.25s ease;
+    }
+
+    .inapp-notif-banner.show { display: flex; }
+
+    @keyframes notifSlideDown {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .toast-pill {
+      position: absolute;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 998;
+      background: rgba(15, 23, 42, 0.94);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+      display: none;
+    }
+
+    .toast-pill.show { display: block; }
   </style>
 </head>
 <body>
@@ -1455,7 +2073,7 @@
         <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
         %100 Reklamsız Android Prototipi
       </span>
-      <span id="toolbarSyncText">Bot Bağlantısı Kuruluyor...</span>
+      <span id="toolbarSyncText">Veri Durumu: Bağlanıyor...</span>
     </div>
     <div class="toolbar-actions">
       <button class="view-mode-btn" id="toggleWideBtn" onclick="toggleWideMode()">Geniş / Mobil Görünüm</button>
@@ -1467,14 +2085,27 @@
   <!-- Android Cihaz Çerçevesi -->
   <div class="phone-frame">
 
+    <!-- Uygulama İçi Fiyat Alarmı Bildirim Banner'ı -->
+    <div class="inapp-notif-banner" id="inAppNotifBanner" onclick="hideInAppNotif()">
+      <div class="settings-icon-box" style="width:36px; height:36px;">🔔</div>
+      <div style="flex:1; min-width:0;">
+        <div id="inAppNotifTitle" style="font-size:12.5px; font-weight:800;">Fiyat Alarmı</div>
+        <div id="inAppNotifBody" style="font-size:11px; color:var(--text-secondary); margin-top:2px;"></div>
+      </div>
+      <button class="icon-btn" style="width:26px; height:26px; font-size:11px;" onclick="event.stopPropagation(); hideInAppNotif()">✕</button>
+    </div>
+
+    <!-- Kısa Bilgi Toast -->
+    <div class="toast-pill" id="toastPill"></div>
+
     <!-- Uygulama Başlığı -->
     <header class="app-header">
       <div class="brand-group">
         <div class="brand-logo">
-          <img src="/logo.png" alt="CanlıPiyasa Logo" />
+          <img src="/logo.png?v=3" alt="Makrovis Logo" />
         </div>
         <div class="brand-titles">
-          <h1>CanlıPiyasa</h1>
+          <h1>Makrovis</h1>
           <div class="brand-subtitle">
             <span>Reklamsız</span> • <span id="lastUpdateClock">Son güncelleme: --:--:--</span>
           </div>
@@ -1502,9 +2133,8 @@
         </span>
       </div>
 
-      <span class="reorder-hint" title="Sıralamayı değiştirmek için basılı tutup sürükleyin">
-        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/></svg>
-        Basılı tut & sırala
+      <span class="reorder-hint" title="Sağa kaydır: Listeye ekle • Sola kaydır: Fiyat alarmı • Basılı tut: Sırala">
+        ⭐/🔔 Kaydır • Basılı tut & sırala
       </span>
     </div>
 
@@ -1524,25 +2154,59 @@
       </div>
     </main>
 
-    <!-- Alt Navigasyon (Android - 4 Sekme) -->
+    <!-- Alt Navigasyon (Android - 5 Sekme) -->
     <nav class="bottom-nav">
       <button class="nav-item active" id="navWatchlist" onclick="closeAllSheets()">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
         <span>Piyasalar</span>
       </button>
+      <button class="nav-item" id="navLists" onclick="openSheet('listsSheet')">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        <span>Listelerim</span>
+      </button>
       <button class="nav-item" id="navManage" onclick="openSheet('manageSheet')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
         <span>Enstrümanlar</span>
       </button>
       <button class="nav-item" id="navCalendar" onclick="openSheet('calendarSheet')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span>Takvim</span>
       </button>
       <button class="nav-item" id="navSettings" onclick="openSheet('settingsSheet')">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        <span>Temalar & Bot</span>
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Ayarlar</span>
       </button>
     </nav>
+
+    <!-- ========================================================================
+         0. LİSTELERİM BOTTOM SHEET (Özel Takip Listeleri: Ekle / Düzenle / Sil / Takip Et)
+         ======================================================================== -->
+    <div class="sheet-backdrop" id="listsSheet" onclick="if(event.target===this) closeAllSheets()">
+      <div class="bottom-sheet" style="max-height:94%; height:94%;">
+        <div class="sheet-header">
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <h2>Listelerim</h2>
+            <span id="listsSheetSub" style="font-size:11px; color:var(--text-secondary);">Takip listelerinizi oluşturun, düzenleyin ve canlı izleyin</span>
+          </div>
+          <button class="icon-btn" onclick="closeAllSheets()">✕</button>
+        </div>
+
+        <div class="sheet-body" style="gap:10px;">
+          <!-- Yeni Liste Oluşturma Çubuğu -->
+          <div style="display:flex; gap:7px;">
+            <input type="text" id="listsSheetNewInput" class="sheet-search-input" style="flex:1;" placeholder="Yeni takip listesi adı (Örn: Altın Sepetim)..." onkeydown="if(event.key==='Enter') createNewUserListFromInput('listsSheetNewInput', false, true)" />
+            <button class="toggle-btn not-added" style="padding:0 13px; white-space:nowrap;" onclick="createNewUserListFromInput('listsSheetNewInput', false, true)">+ Yeni Liste</button>
+          </div>
+
+          <!-- Kullanıcı Listeleri Seçim & Yönetim Alanı -->
+          <div id="listsSheetTabsWrap" style="display:flex; flex-direction:column; gap:6px;"></div>
+
+          <!-- Seçili Listenin Canlı Enstrümanları -->
+          <div id="listsSheetItemsHeader" style="display:flex; align-items:center; justify-content:space-between; margin-top:2px;"></div>
+          <div id="listsSheetItemsContainer" style="display:flex; flex-direction:column; gap:6px;"></div>
+        </div>
+      </div>
+    </div>
 
     <!-- ========================================================================
          1. ENSTRÜMAN EKLE / SİL / SIRALA BOTTOM SHEET
@@ -1666,16 +2330,134 @@
     </div>
 
     <!-- ========================================================================
-         2. TEMALAR VE VERİ BOTU BİLGİ SHEET
+         2. AYARLAR SHEET (Temalar & Yazı Boyutu, Veri Durumu, Alarmlar, Listeler, Hakkımızda, İletişim, Gizlilik)
          ======================================================================== -->
     <div class="sheet-backdrop" id="settingsSheet" onclick="if(event.target===this) closeAllSheets()">
-      <div class="bottom-sheet">
+      <div class="bottom-sheet" style="max-height:92%;">
         <div class="sheet-header">
-          <h2>Temalar & Veri Botu Durumu</h2>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <button class="icon-btn" id="settingsBackBtn" style="display:none; width:28px; height:28px;" onclick="openSettingsSubpage(null)" title="Geri">←</button>
+            <h2 id="settingsHeaderTitle">Ayarlar</h2>
+          </div>
           <button class="icon-btn" onclick="closeAllSheets()">✕</button>
         </div>
-        <div class="sheet-body">
-          <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-bottom:4px;">Uygulama Teması Seçin</div>
+
+        <!-- Ayarlar Ana Menü -->
+        <div class="sheet-body" id="settingsMainMenu">
+          <div class="settings-menu-list">
+            <button class="settings-row" onclick="openSettingsSubpage('themes')">
+              <div class="settings-row-left">
+                <div class="settings-icon-box">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.75 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8z"/></svg>
+                </div>
+                <div class="settings-row-text">
+                  <span class="settings-row-title">Temalar & Yazı Boyutu</span>
+                  <span class="settings-row-sub" id="settingsThemeSummary">OLED Siyah • Normal yazı</span>
+                </div>
+              </div>
+              <span class="settings-chevron">›</span>
+            </button>
+
+            <button class="settings-row" onclick="openSettingsSubpage('datastatus')">
+              <div class="settings-row-left">
+                <div class="settings-icon-box green">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </div>
+                <div class="settings-row-text">
+                  <span class="settings-row-title">Veri Durumu</span>
+                  <span class="settings-row-sub" id="settingsDataSummary">Anlık kaynak bağlantıları aktif</span>
+                </div>
+              </div>
+              <span class="settings-chevron">›</span>
+            </button>
+
+            <button class="settings-row" onclick="openSettingsSubpage('alerts')">
+              <div class="settings-row-left">
+                <div class="settings-icon-box">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                </div>
+                <div class="settings-row-text">
+                  <span class="settings-row-title">Fiyat Alarmları</span>
+                  <span class="settings-row-sub">Kurulu hedef fiyat bildirimleri</span>
+                </div>
+              </div>
+              <span class="settings-badge-count" id="settingsAlertsCount">0</span>
+              <span class="settings-chevron">›</span>
+            </button>
+
+            <button class="settings-row" onclick="openSheet('listsSheet')">
+              <div class="settings-row-left">
+                <div class="settings-icon-box gold">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <div class="settings-row-text">
+                  <span class="settings-row-title">Takip Listelerim</span>
+                  <span class="settings-row-sub">Özel listeler oluşturun, düzenleyin ve silin</span>
+                </div>
+              </div>
+              <span class="settings-badge-count" id="settingsListsCount" style="background:#D97706;">1</span>
+              <span class="settings-chevron">›</span>
+            </button>
+
+            <button class="settings-row" onclick="openConfirmResetSheet()">
+              <div class="settings-row-left">
+                <div class="settings-icon-box danger">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                </div>
+                <div class="settings-row-text">
+                  <span class="settings-row-title">Varsayılanlara Dön</span>
+                  <span class="settings-row-sub">Tema, yazı boyutu, liste ve ayarları sıfırla</span>
+                </div>
+              </div>
+              <span class="settings-chevron">›</span>
+            </button>
+
+            <div style="height:1px; background:var(--border-color); margin:4px 0;"></div>
+
+            <button class="settings-row" onclick="openSettingsSubpage('about')">
+              <div class="settings-row-left">
+                <div class="settings-icon-box">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                </div>
+                <div class="settings-row-text">
+                  <span class="settings-row-title">Hakkımızda</span>
+                  <span class="settings-row-sub">Makrovis v3.0 • Reklamsız finans takibi</span>
+                </div>
+              </div>
+              <span class="settings-chevron">›</span>
+            </button>
+
+            <button class="settings-row" onclick="openSettingsSubpage('contact')">
+              <div class="settings-row-left">
+                <div class="settings-icon-box">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </div>
+                <div class="settings-row-text">
+                  <span class="settings-row-title">İletişim</span>
+                  <span class="settings-row-sub">Öneri, destek ve geri bildirim</span>
+                </div>
+              </div>
+              <span class="settings-chevron">›</span>
+            </button>
+
+            <button class="settings-row" onclick="openSettingsSubpage('privacy')">
+              <div class="settings-row-left">
+                <div class="settings-icon-box green">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+                <div class="settings-row-text">
+                  <span class="settings-row-title">Veri Güvenliği & Gizliliği</span>
+                  <span class="settings-row-sub">Verileriniz yalnızca cihazınızda, tamamen güvende</span>
+                </div>
+              </div>
+              <span class="settings-chevron">›</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Alt Sayfa 1: Temalar & Yazı Boyutu -->
+        <div class="sheet-body" id="settingsSub_themes" style="display:none;">
+          <div style="font-size:12px; font-weight:700; color:var(--text-secondary);">Uygulama Teması</div>
           <div class="theme-grid">
             <button class="theme-card" data-theme-card="oled-dark" onclick="setTheme('oled-dark')">
               <span class="theme-swatch" style="background:#0A0B0E;"></span>
@@ -1707,14 +2489,51 @@
             </button>
           </div>
 
-          <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-top:12px; margin-bottom:4px;">Veri Göstergeleri Açıklaması</div>
+          <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-top:8px;">Yazı Boyutu</div>
+          <div class="font-size-card">
+            <div class="font-size-controls">
+              <button class="font-step-btn" onclick="stepFontScale(-0.06)" title="Yazıyı Küçült">A−</button>
+              <div style="text-align:center;">
+                <div id="fontScalePercentLabel" style="font-family:'JetBrains Mono',monospace; font-size:14px; font-weight:800;">%100</div>
+                <div id="fontScaleNameLabel" style="font-size:10.5px; color:var(--text-secondary);">Normal</div>
+              </div>
+              <button class="font-step-btn" onclick="stepFontScale(0.06)" title="Yazıyı Büyüt">A+</button>
+            </div>
+            <div class="font-presets">
+              <button class="font-preset-btn" data-fscale="0.88" onclick="setFontScale(0.88)">Küçük</button>
+              <button class="font-preset-btn" data-fscale="1" onclick="setFontScale(1)">Normal</button>
+              <button class="font-preset-btn" data-fscale="1.12" onclick="setFontScale(1.12)">Büyük</button>
+              <button class="font-preset-btn" data-fscale="1.24" onclick="setFontScale(1.24)">Çok Büyük</button>
+            </div>
+            <div class="font-preview-box">
+              <div>
+                <div class="quote-name">Gram Altın</div>
+                <div class="quote-bottom-row">Önizleme metni • Anlık takip</div>
+              </div>
+              <div class="quote-price">7.245,50 ₺</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alt Sayfa 2: Veri Durumu -->
+        <div class="sheet-body" id="settingsSub_datastatus" style="display:none;">
+          <div style="font-size:12px; font-weight:700; color:var(--text-secondary);">Veri Durumu</div>
+          <div class="manage-item" id="botDiagnosticsBox">
+            <div class="manage-item-left">
+              <div class="manage-item-title">Anlık Veri Akışı</div>
+              <div class="manage-item-sub" id="botDiagText">Veri kaynakları kontrol ediliyor...</div>
+            </div>
+            <button class="toggle-btn not-added" onclick="forceBotRefresh()">Yenile</button>
+          </div>
+
+          <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-top:8px;">Veri Göstergeleri Açıklaması</div>
           <div class="manage-item">
             <div class="manage-item-left">
               <div class="manage-item-title">
                 <span class="feed-badge live"><span class="live-pulse-dot"></span> LIVE</span>
                 <span>Gerçek Zamanlı Akış</span>
               </div>
-              <div class="manage-item-sub">Ons Altın, Gram Altın, Dolar, Euro, Sterlin, DXY ve NASDAQ verileri anlık spot/vadeli piyasa akışından çekilir.</div>
+              <div class="manage-item-sub">Ons Altın, Gram Altın, Dolar, Euro, Sterlin, Kripto ve küresel pariteler anlık piyasa akışından çekilir.</div>
             </div>
           </div>
           <div class="manage-item">
@@ -1726,17 +2545,90 @@
                 </span>
                 <span>Standart Borsa Yayını</span>
               </div>
-              <div class="manage-item-sub">BIST 100 (XU100) ve Brent Petrol gibi açık kaynaklarda yasal olarak 15 dk gecikmeli yayınlanan enstrümanları belirtir.</div>
+              <div class="manage-item-sub">BIST 100 (XU100) ve açık kaynaklarda yasal olarak 15 dk gecikmeli yayınlanan endeksleri belirtir.</div>
             </div>
           </div>
+        </div>
 
-          <div style="font-size:12px; font-weight:700; color:var(--text-secondary); margin-top:12px; margin-bottom:4px;">Veri Toplayıcı Bot Durumu</div>
-          <div class="manage-item" id="botDiagnosticsBox">
-            <div class="manage-item-left">
-              <div class="manage-item-title">Çoklu Kaynak Birleştirici Bot</div>
-              <div class="manage-item-sub" id="botDiagText">Yahoo Finance + Serbest Piyasa API aktif.</div>
+        <!-- Alt Sayfa 3: Fiyat Alarmları -->
+        <div class="sheet-body" id="settingsSub_alerts" style="display:none;">
+          <div style="font-size:11.5px; color:var(--text-secondary);">
+            Ana ekranda herhangi bir enstrümanı <strong>sola kaydırarak</strong> yeni fiyat alarmı (≤, =, ≥) kurabilirsiniz.
+          </div>
+          <div id="settingsAlertsList" style="display:flex; flex-direction:column; gap:7px;"></div>
+        </div>
+
+        <!-- Alt Sayfa 4: Takip Listelerim -->
+        <div class="sheet-body" id="settingsSub_lists" style="display:none;">
+          <div style="display:flex; gap:7px;">
+            <input type="text" id="newListNameInput" class="sheet-search-input" style="flex:1;" placeholder="Yeni liste adı (Örn: Altın Sepetim)..." />
+            <button class="toggle-btn not-added" style="padding:0 14px;" onclick="createNewUserListFromInput('newListNameInput')">+ Oluştur</button>
+          </div>
+          <div style="font-size:11.5px; color:var(--text-secondary);">
+            Ana ekranda herhangi bir enstrümanı <strong>sağa kaydırıp ⭐ Yıldız</strong> butonuna basarak dilediğiniz listeye ekleyebilirsiniz.
+          </div>
+          <div id="settingsUserListsContainer" style="display:flex; flex-direction:column; gap:7px;"></div>
+        </div>
+
+        <!-- Alt Sayfa 5: Hakkımızda -->
+        <div class="sheet-body" id="settingsSub_about" style="display:none;">
+          <div class="info-article">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <img src="/logo.png?v=3" alt="Makrovis Logo" style="width:40px; height:40px; object-fit:contain;" />
+              <div>
+                <h3>Makrovis</h3>
+                <span style="font-size:11px; color:var(--text-muted);">Sürüm 3.0 • %100 Reklamsız</span>
+              </div>
             </div>
-            <button class="toggle-btn not-added" onclick="resetDefaultWatchlist()">Varsayılana Dön</button>
+            <p>
+              Makrovis; altın, gümüş, döviz kurları, küresel endeksler, Top 50 kripto para birimleri ve Türkçe ekonomik takvimi tek bir sade, hızlı ve tamamen reklamsız ekranda takip etmeniz için geliştirilmiştir.
+            </p>
+            <p>
+              Gereksiz bildirimler, rahatsız edici reklamlar ve karmaşık menüler olmadan yalnızca finansal verilere odaklanan modern bir mobil terminal deneyimi sunar.
+            </p>
+            <p style="font-size:11px; color:var(--text-muted);">
+              * Bu bölüm geçici tanıtım metnidir; dilediğiniz zaman kurumsal bilgilerinizle güncellenebilir.
+            </p>
+          </div>
+        </div>
+
+        <!-- Alt Sayfa 6: İletişim -->
+        <div class="sheet-body" id="settingsSub_contact" style="display:none;">
+          <div class="info-article">
+            <h3>İletişim & Geri Bildirim</h3>
+            <p>
+              Uygulamayla ilgili öneri, hata bildirimi veya yeni enstrüman talepleriniz için bizimle iletişime geçebilirsiniz.
+            </p>
+            <div class="manage-item">
+              <div class="manage-item-left">
+                <div class="manage-item-title">E-Posta Desteği</div>
+                <div class="manage-item-sub">destek@makrovis.com</div>
+              </div>
+              <button class="toggle-btn not-added" onclick="copyTextWithToast('destek@makrovis.com', 'E-posta kopyalandı')">Kopyala</button>
+            </div>
+            <div class="manage-item">
+              <div class="manage-item-left">
+                <div class="manage-item-title">Uygulama Sürümü</div>
+                <div class="manage-item-sub">Makrovis Android v3.0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alt Sayfa 7: Veri Güvenliği & Gizliliği -->
+        <div class="sheet-body" id="settingsSub_privacy" style="display:none;">
+          <div class="info-article">
+            <span class="trust-pill">🔒 %100 Cihaz İçi Gizlilik</span>
+            <h3>Verileriniz Tamamen Güvende</h3>
+            <p>
+              Makrovis kullanıcı gizliliğini en üst düzeyde tutar. Uygulama sizden <strong>hesap açmanızı, telefon numaranızı, e-posta adresinizi veya hiçbir kişisel bilginizi istemez</strong>.
+            </p>
+            <p>
+              Oluşturduğunuz takip listeleri, kurduğunuz fiyat alarmları, tema ve yazı boyutu tercihleriniz <strong>yalnızca kendi telefonunuzun yerel hafızasında</strong> saklanır.
+            </p>
+            <p>
+              <strong>Kullanıcı verilerinize kesinlikle erişimimiz yoktur.</strong> Hiçbir reklam ağı, takip çerezi (tracker) veya üçüncü taraf analiz SDK'sı içermez. İnternet bağlantısı yalnızca halka açık piyasa fiyatlarını ve ekonomik takvim verilerini çekmek için kullanılır.
+            </p>
           </div>
         </div>
       </div>
@@ -1745,14 +2637,135 @@
     <!-- ========================================================================
          3. ENSTRÜMAN DETAY SHEET (Karta Tıklanınca Açılır)
          ======================================================================== -->
-    <div class="sheet-backdrop" id="detailSheet" onclick="if(event.target===this) closeAllSheets()">
+    <div class="sheet-backdrop" id="detailSheet" onclick="if(event.target===this) closeTopModal()">
       <div class="bottom-sheet">
         <div class="sheet-header">
           <h2 id="detailTitle">Enstrüman Detayı</h2>
-          <button class="icon-btn" onclick="closeAllSheets()">✕</button>
+          <button class="icon-btn" onclick="closeTopModal()">✕</button>
         </div>
         <div class="sheet-body" id="detailBody">
           <!-- JS ile doldurulur -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         4. FİYAT ALARMI KURMA MODAL (Sola Kaydır → 🔔)
+         ======================================================================== -->
+    <div class="sheet-backdrop" id="alertSheet" onclick="if(event.target===this) closeTopModal()">
+      <div class="bottom-sheet" style="max-height:86%;">
+        <div class="sheet-header">
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <h2 id="alertSheetTitle">Fiyat Alarmı Kur</h2>
+            <span id="alertSheetCurrentPrice" style="font-size:11px; color:var(--text-secondary);">Güncel Fiyat: --</span>
+          </div>
+          <button class="icon-btn" onclick="closeTopModal()">✕</button>
+        </div>
+        <div class="sheet-body">
+          <div style="font-size:11.5px; font-weight:700; color:var(--text-secondary);">Koşul Seçin</div>
+          <div class="op-grid" id="alertOpGrid">
+            <button class="op-btn" data-op="<=" onclick="selectAlertOp('<=')">
+              <span class="op-sym">≤</span>
+              <span class="op-lbl">Eşit / Küçük (=&lt;)</span>
+            </button>
+            <button class="op-btn" data-op="=" onclick="selectAlertOp('=')">
+              <span class="op-sym">=</span>
+              <span class="op-lbl">Tam Eşit (=)</span>
+            </button>
+            <button class="op-btn active" data-op=">=" onclick="selectAlertOp('>=')">
+              <span class="op-sym">≥</span>
+              <span class="op-lbl">Eşit / Büyük (=&gt;)</span>
+            </button>
+          </div>
+
+          <div style="font-size:11.5px; font-weight:700; color:var(--text-secondary); margin-top:4px;">Hedef Fiyat</div>
+          <input type="number" step="any" id="alertTargetInput" class="conv-input" style="font-size:16px; text-align:center;" placeholder="Hedef fiyat girin..." />
+
+          <div class="pct-quick-row">
+            <button class="pct-quick-btn" onclick="adjustAlertTargetPct(-5)">-5%</button>
+            <button class="pct-quick-btn" onclick="adjustAlertTargetPct(-2)">-2%</button>
+            <button class="pct-quick-btn" onclick="adjustAlertTargetPct(-1)">-1%</button>
+            <button class="pct-quick-btn" onclick="adjustAlertTargetPct(1)">+1%</button>
+            <button class="pct-quick-btn" onclick="adjustAlertTargetPct(2)">+2%</button>
+            <button class="pct-quick-btn" onclick="adjustAlertTargetPct(5)">+5%</button>
+          </div>
+
+          <button class="primary-full-btn" onclick="saveNewPriceAlert()">🔔 Alarmı Kaydet</button>
+
+          <div id="alertExistingWrap" style="display:flex; flex-direction:column; gap:6px; margin-top:6px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         5. TAKİP LİSTESİ SEÇİCİ MODAL (Sağa Kaydır → ⭐)
+         ======================================================================== -->
+    <div class="sheet-backdrop" id="listPickerSheet" onclick="if(event.target===this) closeTopModal()">
+      <div class="bottom-sheet" style="max-height:84%;">
+        <div class="sheet-header">
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <h2 id="listPickerTitle">Takip Listesine Ekle</h2>
+            <span id="listPickerSub" style="font-size:11px; color:var(--text-secondary);">Hangi listelerde görünsün?</span>
+          </div>
+          <button class="icon-btn" onclick="closeTopModal()">✕</button>
+        </div>
+        <div class="sheet-body">
+          <div id="listPickerContainer" style="display:flex; flex-direction:column; gap:7px;"></div>
+
+          <div style="display:flex; gap:7px; margin-top:6px;">
+            <input type="text" id="pickerNewListInput" class="sheet-search-input" style="flex:1;" placeholder="Yeni takip listesi adı..." />
+            <button class="toggle-btn not-added" style="padding:0 13px;" onclick="createNewUserListFromInput('pickerNewListInput', true)">+ Ekle</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         5B. LİSTEYE ENSTRÜMAN EKLE / ÇIKAR MODAL (Liste Kartını Sola Kaydır → + Enstrüman)
+         ======================================================================== -->
+    <div class="sheet-backdrop" id="listAddInstSheet" onclick="if(event.target===this) closeTopModal()">
+      <div class="bottom-sheet" style="max-height:90%; height:90%;">
+        <div class="sheet-header">
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <h2 id="listAddInstTitle">Listeye Enstrüman Ekle</h2>
+            <span id="listAddInstSub" style="font-size:11px; color:var(--text-secondary);">Kategori seçerek bu listeye enstrüman ekleyin veya çıkarın</span>
+          </div>
+          <button class="icon-btn" onclick="closeTopModal()">✕</button>
+        </div>
+
+        <div class="category-tabs" id="listAddCatTabs" style="border-bottom: 1px solid var(--border-color); padding: 8px 16px;">
+          <button class="cat-tab active" data-la-cat="Emtia & Altın" onclick="selectListAddCategory('Emtia & Altın')">Altın & Emtia</button>
+          <button class="cat-tab" data-la-cat="Döviz" onclick="selectListAddCategory('Döviz')">Döviz</button>
+          <button class="cat-tab" data-la-cat="Endeks" onclick="selectListAddCategory('Endeks')">Endeksler</button>
+          <button class="cat-tab" data-la-cat="Kripto" onclick="selectListAddCategory('Kripto')">Kripto</button>
+          <button class="cat-tab" data-la-cat="ALL" onclick="selectListAddCategory('ALL')">Tümü</button>
+        </div>
+
+        <div class="sheet-search-box">
+          <input type="text" id="listAddSearchInput" class="sheet-search-input" placeholder="Enstrüman ara..." oninput="renderListAddInstBody()" />
+        </div>
+
+        <div class="sheet-body" id="listAddInstBody"></div>
+      </div>
+    </div>
+
+    <!-- ========================================================================
+         6. VARSAYILANLARA DÖN ONAY MODAL
+         ======================================================================== -->
+    <div class="sheet-backdrop" id="confirmResetSheet" onclick="if(event.target===this) closeTopModal()">
+      <div class="bottom-sheet" style="max-height:46%;">
+        <div class="sheet-header">
+          <h2>Varsayılanlara Dön</h2>
+          <button class="icon-btn" onclick="closeTopModal()">✕</button>
+        </div>
+        <div class="sheet-body">
+          <p style="font-size:12.5px; color:var(--text-secondary); line-height:1.5;">
+            Tema, yazı boyutu, seçili enstrümanlar, takip listeleri ve kurulu fiyat alarmları varsayılan başlangıç ayarlarına döndürülecek. Onaylıyor musunuz?
+          </p>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+            <button class="primary-full-btn" style="background:var(--bg-chip); color:var(--text-primary); border:1px solid var(--border-strong);" onclick="closeTopModal()">Vazgeç</button>
+            <button class="primary-full-btn danger" onclick="resetAllDefaults()">Evet, Sıfırla</button>
+          </div>
         </div>
       </div>
     </div>
@@ -1765,17 +2778,70 @@
     // ============================================================================
     const STORAGE_KEY_WATCHLIST = 'canlipiyasa_watchlist_v2';
     const STORAGE_KEY_THEME = 'canlipiyasa_theme_v1';
+    const STORAGE_KEY_FONT_SCALE = 'canlipiyasa_font_scale_v3';
+    const STORAGE_KEY_USER_LISTS = 'canlipiyasa_user_lists_v3';
+    const STORAGE_KEY_ALERTS = 'canlipiyasa_alerts_v3';
+
+    const THEME_LABELS = {
+      'oled-dark': 'OLED Siyah',
+      'pure-light': 'Saf Beyaz',
+      'midnight-blue': 'Gece Mavisi',
+      'terminal-gold': 'Altın Terminal'
+    };
 
     let catalog = [];
     let quotes = {};
     let previousPrices = {};
-    let selectedCategory = 'ALL';
+    let selectedCategory = 'ALL'; // 'ALL', 'Emtia & Altın', ..., veya 'LIST:<listId>'
     let selectedManageCategory = 'Emtia & Altın';
     let watchlistIds = [];
+    let currentFontScale = 1;
+    let currentSettingsSubpage = null;
+    let lastMarketDiagText = 'Anlık kaynak bağlantıları aktif';
 
-    // Kayıtlı temayı yükle
+    // Kullanıcının özel takip listeleri
+    let userLists = (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_USER_LISTS) || 'null');
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      } catch (e) {}
+      return [{ id: 'list_favoriler', name: 'Favorilerim', items: [] }];
+    })();
+
+    // Kullanıcının fiyat alarmları
+    let priceAlerts = (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY_ALERTS) || 'null');
+        if (Array.isArray(parsed)) return parsed;
+      } catch (e) {}
+      return [];
+    })();
+
+    function saveUserLists() {
+      localStorage.setItem(STORAGE_KEY_USER_LISTS, JSON.stringify(userLists));
+      renderCategoryTabs();
+      updateSettingsSummaries();
+    }
+
+    function savePriceAlerts() {
+      localStorage.setItem(STORAGE_KEY_ALERTS, JSON.stringify(priceAlerts));
+      syncAlertsToAndroid();
+      updateSettingsSummaries();
+    }
+
+    function syncAlertsToAndroid() {
+      if (window.AndroidBridge && typeof window.AndroidBridge.syncAlerts === 'function') {
+        try {
+          window.AndroidBridge.syncAlerts(JSON.stringify(priceAlerts));
+        } catch (e) {}
+      }
+    }
+
+    // Kayıtlı temayı ve yazı boyutunu yükle
     const savedTheme = localStorage.getItem(STORAGE_KEY_THEME) || 'oled-dark';
+    const savedFontScale = parseFloat(localStorage.getItem(STORAGE_KEY_FONT_SCALE) || '1') || 1;
     setTheme(savedTheme);
+    setFontScale(savedFontScale);
 
     function setTheme(themeName) {
       document.documentElement.setAttribute('data-theme', themeName);
@@ -1784,6 +2850,52 @@
       document.querySelectorAll('.theme-card').forEach(card => {
         card.classList.toggle('active', card.getAttribute('data-theme-card') === themeName);
       });
+      updateSettingsSummaries();
+    }
+
+    function getFontScaleName(scale) {
+      if (scale <= 0.92) return 'Küçük';
+      if (scale <= 1.05) return 'Normal';
+      if (scale <= 1.17) return 'Büyük';
+      return 'Çok Büyük';
+    }
+
+    function setFontScale(scale) {
+      const clamped = Math.max(0.82, Math.min(1.30, Math.round(scale * 100) / 100));
+      currentFontScale = clamped;
+      document.documentElement.style.setProperty('--font-scale', String(clamped));
+      localStorage.setItem(STORAGE_KEY_FONT_SCALE, String(clamped));
+
+      const pctEl = document.getElementById('fontScalePercentLabel');
+      const nameEl = document.getElementById('fontScaleNameLabel');
+      if (pctEl) pctEl.textContent = `%${Math.round(clamped * 100)}`;
+      if (nameEl) nameEl.textContent = getFontScaleName(clamped);
+
+      document.querySelectorAll('.font-preset-btn').forEach(btn => {
+        const val = parseFloat(btn.getAttribute('data-fscale'));
+        btn.classList.toggle('active', Math.abs(val - clamped) < 0.03);
+      });
+      updateSettingsSummaries();
+    }
+
+    function stepFontScale(delta) {
+      setFontScale(currentFontScale + delta);
+    }
+
+    function updateSettingsSummaries() {
+      const tName = THEME_LABELS[localStorage.getItem(STORAGE_KEY_THEME) || 'oled-dark'] || 'OLED Siyah';
+      const fName = getFontScaleName(currentFontScale);
+      const tSum = document.getElementById('settingsThemeSummary');
+      if (tSum) tSum.textContent = `${tName} • ${fName} yazı (%${Math.round(currentFontScale * 100)})`;
+
+      const dSum = document.getElementById('settingsDataSummary');
+      if (dSum) dSum.textContent = lastMarketDiagText;
+
+      const aCnt = document.getElementById('settingsAlertsCount');
+      if (aCnt) aCnt.textContent = String(priceAlerts.filter(a => a.enabled && !a.triggered).length);
+
+      const lCnt = document.getElementById('settingsListsCount');
+      if (lCnt) lCnt.textContent = String(userLists.length);
     }
 
     function toggleWideMode() {
@@ -1904,12 +3016,38 @@
         const now = new Date();
         const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         document.getElementById('lastUpdateClock').textContent = `Son: ${timeStr}`;
-        document.getElementById('toolbarSyncText').textContent = `Veri Botu Aktif • Tarama #${data.fetchCount} (${timeStr})`;
-        document.getElementById('botDiagText').textContent = `Tarama #${data.fetchCount} • Doviz.com: ${data.sources?.dovizcom?.ok ? 'Aktif' : 'Beklemede'} • TradingView: ${data.sources?.tradingview?.ok ? 'Aktif' : 'Beklemede'} • CMC/OKX: ${(data.sources?.cmc?.ok || data.sources?.okx?.ok) ? 'Aktif' : 'Beklemede'}`;
+        document.getElementById('toolbarSyncText').textContent = `Veri Durumu: Aktif • Güncelleme #${data.fetchCount} (${timeStr})`;
+        lastMarketDiagText = `Güncelleme #${data.fetchCount} • Doviz.com: ${data.sources?.dovizcom?.ok ? 'Aktif' : 'Beklemede'} • TradingView: ${data.sources?.tradingview?.ok ? 'Aktif' : 'Beklemede'} • OKX/CMC: ${(data.sources?.cmc?.ok || data.sources?.okx?.ok) ? 'Aktif' : 'Beklemede'}`;
+        const diagEl = document.getElementById('botDiagText');
+        if (diagEl) diagEl.textContent = lastMarketDiagText;
+        updateSettingsSummaries();
 
+        // Android tarafından tetiklenmiş alarm ID'leri varsa senkronla
+        if (Array.isArray(data.triggeredAlertIds) && data.triggeredAlertIds.length > 0) {
+          let changed = false;
+          priceAlerts.forEach(a => {
+            if (data.triggeredAlertIds.includes(a.id) && !a.triggered) {
+              a.triggered = true;
+              a.enabled = false;
+              changed = true;
+            }
+          });
+          if (changed) {
+            localStorage.setItem(STORAGE_KEY_ALERTS, JSON.stringify(priceAlerts));
+            updateSettingsSummaries();
+          }
+        }
+
+        // Fiyat alarmlarını kontrol et
+        checkPriceAlertsFromQuotes();
+
+        renderCategoryTabs();
         renderWatchlist();
+        if (activeMainSheet === 'listsSheet') {
+          renderListsSheet();
+        }
       } catch (err) {
-        document.getElementById('toolbarSyncText').textContent = 'Bağlantı bekleniyor...';
+        document.getElementById('toolbarSyncText').textContent = 'Veri Durumu: Bağlantı bekleniyor...';
       }
     }
 
@@ -1939,13 +3077,33 @@
     }
 
     // ============================================================================
-    // TAKİP LİSTESİNİ EKRANA ÇİZME
+    // TAKİP LİSTESİNİ VE KATEGORİ SEKMELERİNİ EKRANA ÇİZME
     // ============================================================================
+    function renderCategoryTabs() {
+      const bar = document.getElementById('categoryTabs');
+      if (!bar) return;
+
+      const baseTabs = [
+        { key: 'ALL', label: 'Tümü' },
+        { key: 'Emtia & Altın', label: 'Altın & Emtia' },
+        { key: 'Döviz', label: 'Döviz' },
+        { key: 'Endeks', label: 'Endeksler' },
+        { key: 'Kripto', label: 'Kripto' }
+      ];
+
+      if (selectedCategory.startsWith('LIST:')) {
+        selectedCategory = 'ALL';
+      }
+
+      bar.innerHTML = baseTabs.map(t => `
+        <button class="cat-tab ${selectedCategory === t.key ? 'active' : ''}" data-cat="${t.key}" onclick="selectCategory('${t.key}')">${t.label}</button>
+      `).join('');
+    }
+
     function selectCategory(cat) {
+      closeAllOpenSwipes();
       selectedCategory = cat;
-      document.querySelectorAll('#categoryTabs .cat-tab').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('data-cat') === cat);
-      });
+      renderCategoryTabs();
       renderWatchlist();
     }
 
@@ -1957,8 +3115,61 @@
       renderManageList();
     }
 
+    // FLIP (First-Last-Invert-Play) Akıcı Sıralama Kayma Animasyonu
+    function animateFlipReorder(containerId, rowSelector, attrName, draggedId, applyReorderAndRender) {
+      const container = document.getElementById(containerId);
+      if (!container) {
+        applyReorderAndRender();
+        return;
+      }
+      const beforeTops = new Map();
+      container.querySelectorAll(rowSelector).forEach(el => {
+        const key = el.getAttribute(attrName);
+        if (key) beforeTops.set(key, el.getBoundingClientRect().top);
+      });
+
+      applyReorderAndRender();
+
+      container.querySelectorAll(rowSelector).forEach(el => {
+        const key = el.getAttribute(attrName);
+        if (!key || key === draggedId || !beforeTops.has(key)) return;
+        const deltaY = beforeTops.get(key) - el.getBoundingClientRect().top;
+        if (Math.abs(deltaY) < 1) return;
+
+        el.classList.add('flip-animating');
+        el.style.transition = 'none';
+        el.style.transform = `translateY(${deltaY}px)`;
+        // Reflow tetikle
+        void el.offsetHeight;
+        const duration = 220;
+        el.style.transition = `transform ${duration}ms cubic-bezier(0.22, 1, 0.36, 1)`;
+        el.style.transform = 'translateY(0px)';
+
+        const onEnd = () => {
+          el.style.transition = '';
+          el.style.transform = '';
+          el.classList.remove('flip-animating');
+        };
+        setTimeout(onEnd, duration + 20);
+      });
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate(10); } catch (e) {}
+      }
+    }
+
+    function triggerDropSettle(selector, attrName, id) {
+      if (!id) return;
+      const el = document.querySelector(`${selector}[${attrName}="${id}"]`);
+      if (!el) return;
+      el.classList.remove('drop-settle');
+      void el.offsetWidth;
+      el.classList.add('drop-settle');
+      setTimeout(() => el.classList.remove('drop-settle'), 380);
+    }
+
     // ============================================================================
-    // ANA EKRANDA BASILI TUTUP SÜRÜKLEYEREK SIRALAMA (LONG-PRESS & DRAG REORDER)
+    // YÜKSELME & GÖLGE (ELEVATION GHOST) + HEDEF ALAN GÖSTERGESİ (DROP INDICATOR)
     // ============================================================================
     let dragState = {
       active: false,
@@ -1966,36 +3177,189 @@
       timer: null,
       startX: 0,
       startY: 0,
+      lastClientX: 0,
+      lastClientY: 0,
+      pointerOffsetX: 0,
+      pointerOffsetY: 0,
+      baseLeft: 0,
+      ghostEl: null,
       suppressClickUntil: 0
     };
 
+    function cleanupAnyFloatingGhosts() {
+      document.querySelectorAll('.floating-drag-ghost').forEach(el => el.remove());
+      document.querySelectorAll('.is-reordering-list').forEach(el => el.classList.remove('is-reordering-list'));
+      document.querySelectorAll('.swipe-row.drop-target-slot').forEach(el => el.classList.remove('drop-target-slot'));
+    }
+
+    function spawnFloatingGhost(cardEl, rowEl, containerId, stateObj) {
+      cleanupAnyFloatingGhosts();
+      const rect = cardEl.getBoundingClientRect();
+      stateObj.baseLeft = rect.left;
+      stateObj.pointerOffsetX = stateObj.lastClientX - rect.left;
+      stateObj.pointerOffsetY = stateObj.lastClientY - rect.top;
+
+      const ghost = cardEl.cloneNode(true);
+      ghost.removeAttribute('onpointerdown');
+      ghost.removeAttribute('onclick');
+      ghost.classList.remove('flash-up', 'flash-down', 'drop-settle');
+      ghost.classList.add('floating-drag-ghost');
+      ghost.style.left = `${rect.left}px`;
+      ghost.style.top = `${rect.top}px`;
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.height = `${rect.height}px`;
+      ghost.style.transform = 'scale(1)';
+
+      document.body.appendChild(ghost);
+      stateObj.ghostEl = ghost;
+
+      const container = document.getElementById(containerId);
+      if (container) container.classList.add('is-reordering-list');
+      rowEl.classList.add('drop-target-slot');
+
+      // İlk çerçevede scale(1) -> scale(1.04) yükselme (elevation) animasyonunu tetikle
+      requestAnimationFrame(() => {
+        if (stateObj.ghostEl === ghost) {
+          ghost.style.transform = 'scale(1.04)';
+        }
+      });
+    }
+
+    function updateFloatingGhostPosition(stateObj, clientX, clientY, scrollContainer) {
+      const ghost = stateObj.ghostEl;
+      if (!ghost) return;
+      const targetTop = clientY - stateObj.pointerOffsetY;
+      // Geniş 2 sütunlu modda X eksenini serbest takip et, mobil 1 sütunda hafif doğal esneme ver
+      let targetLeft = stateObj.baseLeft;
+      if (document.body.classList.contains('wide-mode')) {
+        targetLeft = clientX - stateObj.pointerOffsetX;
+      } else {
+        const swayX = Math.max(-10, Math.min(10, (clientX - stateObj.startX) * 0.14));
+        targetLeft = stateObj.baseLeft + swayX;
+      }
+      ghost.style.top = `${targetTop}px`;
+      ghost.style.left = `${targetLeft}px`;
+
+      // Liste kenarına yaklaşınca yumuşak otomatik kaydırma (auto-scroll)
+      if (scrollContainer) {
+        const sRect = scrollContainer.getBoundingClientRect();
+        const edgeZone = 44;
+        if (clientY < sRect.top + edgeZone) {
+          scrollContainer.scrollTop -= 6;
+        } else if (clientY > sRect.bottom - edgeZone) {
+          scrollContainer.scrollTop += 6;
+        }
+      }
+    }
+
+    function settleAndRemoveFloatingGhost(containerId, rowAttr, draggedId, cardSelector, cardAttr, stateObj) {
+      const ghost = stateObj.ghostEl;
+      stateObj.ghostEl = null;
+      const container = document.getElementById(containerId);
+      if (container) container.classList.remove('is-reordering-list');
+      const slotRow = container ? container.querySelector(`.swipe-row[${rowAttr}="${draggedId}"]`) : null;
+
+      if (ghost && slotRow) {
+        const slotRect = slotRow.getBoundingClientRect();
+        ghost.style.transition = 'top 185ms cubic-bezier(0.22, 1, 0.36, 1), left 185ms cubic-bezier(0.22, 1, 0.36, 1), transform 185ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 185ms ease';
+        ghost.style.top = `${slotRect.top}px`;
+        ghost.style.left = `${slotRect.left}px`;
+        ghost.style.transform = 'scale(1)';
+        ghost.style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.25)';
+
+        setTimeout(() => {
+          ghost.remove();
+          slotRow.classList.remove('drop-target-slot');
+          triggerDropSettle(cardSelector, cardAttr, draggedId);
+        }, 190);
+      } else {
+        if (ghost) ghost.remove();
+        if (slotRow) slotRow.classList.remove('drop-target-slot');
+        cleanupAnyFloatingGhosts();
+      }
+    }
+
+    let swipeState = {
+      tracking: false,
+      swiping: false,
+      id: null,
+      rowEl: null,
+      cardEl: null,
+      startX: 0,
+      startY: 0,
+      baseOffset: 0,
+      currentOffset: 0,
+      openId: null,
+      openDir: 0 // -1: sola açık (alarm), +1: sağa açık (yıldız)
+    };
+
+    function closeAllOpenSwipes(exceptId = null) {
+      document.querySelectorAll('.swipe-row .quote-card').forEach(card => {
+        const id = card.getAttribute('data-id');
+        if (exceptId && id === exceptId) return;
+        card.style.transform = 'translateX(0px)';
+      });
+      if (!exceptId || swipeState.openId !== exceptId) {
+        swipeState.openId = null;
+        swipeState.openDir = 0;
+      }
+    }
+
     function handleCardClick(event, id) {
-      if (dragState.active || Date.now() < dragState.suppressClickUntil) {
+      if (dragState.active || swipeState.swiping || Date.now() < dragState.suppressClickUntil) {
         event.preventDefault();
         event.stopPropagation();
         return;
+      }
+      if (swipeState.openId === id) {
+        closeAllOpenSwipes();
+        return;
+      }
+      if (swipeState.openId) {
+        closeAllOpenSwipes();
       }
       openInstrumentDetail(id);
     }
 
     function onCardPointerDown(event, id, isGrip = false) {
-      // Sağ tık vb. hariç tut
       if (event.button && event.button !== 0) return;
 
       const card = event.currentTarget.closest('.quote-card');
-      if (!card) return;
+      const row = event.currentTarget.closest('.swipe-row');
+      if (!card || !row) return;
 
       dragState.startX = event.clientX;
       dragState.startY = event.clientY;
+      dragState.lastClientX = event.clientX;
+      dragState.lastClientY = event.clientY;
       dragState.draggedId = id;
       clearTimeout(dragState.timer);
 
-      // Sol tutamaçtan (grip) tutulduysa anında (40ms), kartın gövdesine basılı tutulduysa 260ms sonra sıralama moduna geç
-      const holdDelay = isGrip ? 40 : 260;
+      if (!isGrip) {
+        // Başka bir açık swipe varsa kapat
+        if (swipeState.openId && swipeState.openId !== id) {
+          closeAllOpenSwipes(id);
+        }
+        swipeState.tracking = true;
+        swipeState.swiping = false;
+        swipeState.id = id;
+        swipeState.rowEl = row;
+        swipeState.cardEl = card;
+        swipeState.startX = event.clientX;
+        swipeState.startY = event.clientY;
+        swipeState.baseOffset = (swipeState.openId === id) ? (swipeState.openDir * 90) : 0;
+        swipeState.currentOffset = swipeState.baseOffset;
+      }
+
+      // Sol tutamaçtan (grip) tutulduysa anında (40ms), kartın gövdesine basılı tutulduysa 300ms sonra sıralama moduna geç
+      const holdDelay = isGrip ? 40 : 300;
 
       dragState.timer = setTimeout(() => {
+        if (swipeState.swiping) return;
+        swipeState.tracking = false;
+        closeAllOpenSwipes();
         dragState.active = true;
-        card.classList.add('dragging-card');
+        spawnFloatingGhost(card, row, 'watchlistContainer', dragState);
         if (navigator.vibrate) {
           try { navigator.vibrate(25); } catch (e) {}
         }
@@ -2003,54 +3367,141 @@
     }
 
     function onGlobalPointerMove(event) {
-      if (!dragState.draggedId) return;
+      // 1. Aktif dikey sıralama modu (Yükseltilmiş kart imleçle kayar, aşağıda hedef boşluk + ince çizgi açılır)
+      if (dragState.active && dragState.draggedId) {
+        event.preventDefault();
+        dragState.lastClientX = event.clientX;
+        dragState.lastClientY = event.clientY;
+        updateFloatingGhostPosition(dragState, event.clientX, event.clientY, document.querySelector('.main-scroll'));
 
-      // Henüz basılı tutma süresi dolmadıysa ve kullanıcı sayfayı kaydırıyorsa iptal et
-      if (!dragState.active) {
+        const elemBelow = document.elementFromPoint(event.clientX, event.clientY);
+        const targetCard = elemBelow ? elemBelow.closest('.quote-card') : null;
+        if (!targetCard) return;
+
+        const targetId = targetCard.getAttribute('data-id');
+        if (!targetId || targetId === dragState.draggedId) return;
+
+        const rect = targetCard.getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+
+        // Özel listedeysek o listenin sırasını, değilse ana watchlistIds sırasını değiştir
+        const activeArr = selectedCategory.startsWith('LIST:')
+          ? (userLists.find(l => `LIST:${l.id}` === selectedCategory)?.items || null)
+          : watchlistIds;
+        if (!activeArr) return;
+
+        const fromIdx = activeArr.indexOf(dragState.draggedId);
+        const toIdx = activeArr.indexOf(targetId);
+        if (fromIdx < 0 || toIdx < 0) return;
+
+        if ((fromIdx < toIdx && event.clientY > midY - 4) ||
+            (fromIdx > toIdx && event.clientY < midY + 4)) {
+          animateFlipReorder('watchlistContainer', '.swipe-row[data-swipe-id]', 'data-swipe-id', dragState.draggedId, () => {
+            activeArr.splice(fromIdx, 1);
+            const newTargetIdx = activeArr.indexOf(targetId);
+            const insertIdx = fromIdx < toIdx ? newTargetIdx + 1 : newTargetIdx;
+            activeArr.splice(insertIdx, 0, dragState.draggedId);
+            if (selectedCategory.startsWith('LIST:')) saveUserLists();
+            else saveWatchlist();
+            renderWatchlist();
+          });
+        }
+        return;
+      }
+
+      // 2. Yatay sola/sağa kaydırma takibi
+      if (swipeState.tracking && swipeState.cardEl) {
+        const dx = event.clientX - swipeState.startX;
+        const dy = event.clientY - swipeState.startY;
+
+        if (!swipeState.swiping) {
+          if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+            // Kullanıcı dikey kaydırıyor -> swipe & long-press iptal
+            clearTimeout(dragState.timer);
+            swipeState.tracking = false;
+            dragState.draggedId = null;
+            return;
+          }
+          if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+            clearTimeout(dragState.timer);
+            dragState.draggedId = null;
+            swipeState.swiping = true;
+            swipeState.rowEl?.classList.add('swiping');
+          }
+        }
+
+        if (swipeState.swiping) {
+          event.preventDefault();
+          let nextOffset = swipeState.baseOffset + dx;
+          nextOffset = Math.max(-135, Math.min(135, nextOffset));
+          swipeState.currentOffset = nextOffset;
+          swipeState.cardEl.style.transform = `translateX(${nextOffset}px)`;
+        }
+        return;
+      }
+
+      // 3. Long-press iptal kontrolü (grip veya gövde)
+      if (dragState.draggedId && !dragState.active) {
         const dx = Math.abs(event.clientX - dragState.startX);
         const dy = Math.abs(event.clientY - dragState.startY);
         if (dx > 8 || dy > 8) {
           clearTimeout(dragState.timer);
           dragState.draggedId = null;
         }
-        return;
-      }
-
-      event.preventDefault();
-
-      // Parmağın / farenin altındaki hedef kartı bul
-      const elemBelow = document.elementFromPoint(event.clientX, event.clientY);
-      const targetCard = elemBelow ? elemBelow.closest('.quote-card') : null;
-      if (!targetCard) return;
-
-      const targetId = targetCard.getAttribute('data-id');
-      if (!targetId || targetId === dragState.draggedId) return;
-
-      const rect = targetCard.getBoundingClientRect();
-      const midY = rect.top + rect.height / 2;
-      const fromIdx = watchlistIds.indexOf(dragState.draggedId);
-      const toIdx = watchlistIds.indexOf(targetId);
-      if (fromIdx < 0 || toIdx < 0) return;
-
-      // Yukarı veya aşağı geçiş eşiği
-      if ((fromIdx < toIdx && event.clientY > midY - 4) ||
-          (fromIdx > toIdx && event.clientY < midY + 4)) {
-        watchlistIds.splice(fromIdx, 1);
-        const newTargetIdx = watchlistIds.indexOf(targetId);
-        const insertIdx = fromIdx < toIdx ? newTargetIdx + 1 : newTargetIdx;
-        watchlistIds.splice(insertIdx, 0, dragState.draggedId);
-        saveWatchlist();
-        renderWatchlist();
       }
     }
 
     function onGlobalPointerUp() {
       clearTimeout(dragState.timer);
+
+      if (swipeState.swiping && swipeState.cardEl) {
+        swipeState.rowEl?.classList.remove('swiping');
+        const offset = swipeState.currentOffset;
+        const swipedId = swipeState.id;
+
+        if (offset >= 110) {
+          // Tam sağa çekti -> direkt Takip Listesi modalını aç
+          swipeState.cardEl.style.transform = 'translateX(0px)';
+          swipeState.openId = null;
+          swipeState.openDir = 0;
+          openListPickerSheet(swipedId);
+        } else if (offset <= -110) {
+          // Tam sola çekti -> direkt Fiyat Alarmı modalını aç
+          swipeState.cardEl.style.transform = 'translateX(0px)';
+          swipeState.openId = null;
+          swipeState.openDir = 0;
+          openAlertSheet(swipedId);
+        } else if (offset >= 42) {
+          // Sağa açık bırak (⭐ butonu görünsün)
+          swipeState.cardEl.style.transform = 'translateX(90px)';
+          swipeState.openId = swipedId;
+          swipeState.openDir = 1;
+        } else if (offset <= -42) {
+          // Sola açık bırak (🔔 butonu görünsün)
+          swipeState.cardEl.style.transform = 'translateX(-90px)';
+          swipeState.openId = swipedId;
+          swipeState.openDir = -1;
+        } else {
+          swipeState.cardEl.style.transform = 'translateX(0px)';
+          if (swipeState.openId === swipedId) {
+            swipeState.openId = null;
+            swipeState.openDir = 0;
+          }
+        }
+        dragState.suppressClickUntil = Date.now() + 260;
+      }
+
+      swipeState.tracking = false;
+      swipeState.swiping = false;
+      swipeState.rowEl = null;
+      swipeState.cardEl = null;
+
       if (dragState.active) {
+        const droppedId = dragState.draggedId;
         dragState.suppressClickUntil = Date.now() + 280;
         dragState.active = false;
         dragState.draggedId = null;
-        document.querySelectorAll('.quote-card.dragging-card').forEach(el => el.classList.remove('dragging-card'));
+        settleAndRemoveFloatingGhost('watchlistContainer', 'data-swipe-id', droppedId, '.quote-card', 'data-id', dragState);
       } else {
         dragState.draggedId = null;
       }
@@ -2063,20 +3514,45 @@
     function renderWatchlist() {
       const container = document.getElementById('watchlistContainer');
       if (!container) return;
+      // Kullanıcı şu an bir kartı yatay kaydırıyorsa DOM'u ezme
+      if (swipeState.swiping) return;
 
-      const items = watchlistIds
-        .map(id => quotes[id])
-        .filter(item => item && (selectedCategory === 'ALL' || item.category === selectedCategory));
+      let items = [];
+      let isCustomList = false;
+      let activeUserList = null;
+
+      if (selectedCategory.startsWith('LIST:')) {
+        isCustomList = true;
+        const listId = selectedCategory.slice(5);
+        activeUserList = userLists.find(l => l.id === listId);
+        if (activeUserList) {
+          items = activeUserList.items.map(id => quotes[id]).filter(Boolean);
+        }
+      } else {
+        items = watchlistIds
+          .map(id => quotes[id])
+          .filter(item => item && (selectedCategory === 'ALL' || item.category === selectedCategory));
+      }
 
       if (items.length === 0) {
-        const catLabel = CATEGORY_LABELS[selectedCategory] || selectedCategory;
-        container.innerHTML = `
-          <div class="empty-watchlist">
-            <h3>${catLabel} sekmesinde henüz seçili birim yok</h3>
-            <p>Bu kategorideki enstrümanlar arasından takip listenize ekleme yapmak için aşağıdaki butona dokunun.</p>
-            <button class="icon-btn primary-action" style="margin:0 auto;" onclick="openSheet('manageSheet')">+ ${catLabel} Ekle / Çıkar</button>
-          </div>
-        `;
+        if (isCustomList && activeUserList) {
+          container.innerHTML = `
+            <div class="empty-watchlist">
+              <h3>⭐ "${activeUserList.name}" listesi henüz boş</h3>
+              <p>Tümü veya herhangi bir kategori sekmesinde enstrümanları <strong>sağa kaydırıp ⭐ Yıldız</strong> butonuna basarak bu listeye ekleyebilirsiniz.</p>
+              <button class="icon-btn primary-action" style="margin:0 auto;" onclick="selectCategory('ALL')">Piyasalara Dön</button>
+            </div>
+          `;
+        } else {
+          const catLabel = CATEGORY_LABELS[selectedCategory] || selectedCategory;
+          container.innerHTML = `
+            <div class="empty-watchlist">
+              <h3>${catLabel} sekmesinde henüz seçili birim yok</h3>
+              <p>Bu kategorideki enstrümanlar arasından takip listenize ekleme yapmak için aşağıdaki butona dokunun.</p>
+              <button class="icon-btn primary-action" style="margin:0 auto;" onclick="openSheet('manageSheet')">+ ${catLabel} Ekle / Çıkar</button>
+            </div>
+          `;
+        }
         return;
       }
 
@@ -2094,51 +3570,74 @@
         previousPrices[item.id] = item.price;
 
         const isDraggingThis = dragState.active && dragState.draggedId === item.id;
-        const dragClass = isDraggingThis ? 'dragging-card' : '';
 
         const spreadInfo = (item.buyPrice && item.sellPrice && item.category !== 'Endeks')
           ? `A: ${formatNumber(item.buyPrice, item.decimals)} • S: ${formatNumber(item.sellPrice, item.decimals)}`
           : `G: ${formatNumber(item.dayLow, item.decimals)} - ${formatNumber(item.dayHigh, item.decimals)}`;
 
+        const inAnyList = userLists.some(l => l.items.includes(item.id));
+        const hasActiveAlert = priceAlerts.some(a => a.instrumentId === item.id && a.enabled && !a.triggered);
+        const openTransform = (swipeState.openId === item.id) ? `style="transform:translateX(${swipeState.openDir * 90}px)"` : '';
+
         return `
-          <article class="quote-card ${flashClass} ${dragClass}" data-id="${item.id}"
-                   onpointerdown="onCardPointerDown(event, '${item.id}', false)"
-                   onclick="handleCardClick(event, '${item.id}')">
-            <div class="drag-grip" title="Basılı tutup sürükleyerek sıralayın"
-                 onpointerdown="event.stopPropagation(); onCardPointerDown(event, '${item.id}', true)">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
-                <circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/>
-                <circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/>
-                <circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/>
-              </svg>
+          <div class="swipe-row ${isDraggingThis ? 'drop-target-slot' : ''}" data-swipe-id="${item.id}">
+            <div class="swipe-actions-bg">
+              <button class="swipe-action-btn star-btn" onclick="event.stopPropagation(); closeAllOpenSwipes(); openListPickerSheet('${item.id}')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span>Listeye Ekle</span>
+              </button>
+              <button class="swipe-action-btn alarm-btn" onclick="event.stopPropagation(); closeAllOpenSwipes(); openAlertSheet('${item.id}')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                <span>Fiyat Alarmı</span>
+              </button>
             </div>
 
-            <div class="quote-info">
-              <div class="quote-top-row">
-                <span class="quote-name">${item.name}</span>
-                ${renderFeedBadge(item.feedType)}
+            <article class="quote-card ${flashClass}" data-id="${item.id}" ${openTransform}
+                     onpointerdown="onCardPointerDown(event, '${item.id}', false)"
+                     onclick="handleCardClick(event, '${item.id}')">
+              <div class="drag-grip" title="Basılı tutup sürükleyerek sıralayın"
+                   onpointerdown="event.stopPropagation(); onCardPointerDown(event, '${item.id}', true)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                  <circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/>
+                  <circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/>
+                  <circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/>
+                </svg>
               </div>
-              <div class="quote-bottom-row">
-                <span class="quote-code">${item.code}</span>
-                <span>•</span>
-                <span class="quote-spread">${spreadInfo}</span>
-              </div>
-            </div>
 
-            <div class="quote-chart">
-              ${renderSparklineSVG(item.sparkline, isUp)}
-            </div>
-
-            <div class="quote-values">
-              <div class="quote-price">${formatPriceWithUnit(item)}</div>
-              <div class="change-pill ${changeClass}">
-                <span>${isUp ? '▲' : '▼'}</span>
-                <span>${sign}%${formatNumber(item.changePercent, 2)}</span>
+              <div class="quote-info">
+                <div class="quote-top-row">
+                  <span class="quote-name">${item.name}</span>
+                  ${renderFeedBadge(item.feedType)}
+                  ${(inAnyList || hasActiveAlert) ? `
+                    <span class="card-mini-indicators">
+                      ${inAnyList ? '<span class="mini-ind-star" title="Takip listesinde">★</span>' : ''}
+                      ${hasActiveAlert ? '<span class="mini-ind-alarm" title="Aktif fiyat alarmı var">🔔</span>' : ''}
+                    </span>
+                  ` : ''}
+                </div>
+                <div class="quote-bottom-row">
+                  <span class="quote-code">${item.code}</span>
+                  <span>•</span>
+                  <span class="quote-spread">${spreadInfo}</span>
+                </div>
               </div>
-            </div>
-          </article>
+
+              <div class="quote-chart">
+                ${renderSparklineSVG(item.sparkline, isUp)}
+              </div>
+
+              <div class="quote-values">
+                <div class="quote-price">${formatPriceWithUnit(item)}</div>
+                <div class="change-pill ${changeClass}">
+                  <span>${isUp ? '▲' : '▼'}</span>
+                  <span>${sign}%${formatNumber(item.changePercent, 2)}</span>
+                </div>
+              </div>
+            </article>
+          </div>
         `;
       }).join('');
+      container.classList.toggle('is-reordering-list', Boolean(dragState.active && dragState.draggedId));
     }
 
     // ============================================================================
@@ -2835,17 +4334,997 @@
     }
 
     // ============================================================================
-    // SHEET (MODAL) KONTROLLERİ
+    // TOAST & UYGULAMA İÇİ BİLDİRİM BANNER
     // ============================================================================
-    function openSheet(sheetId) {
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastPill');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    let inAppNotifTimer = null;
+    function showInAppNotif(title, body) {
+      const banner = document.getElementById('inAppNotifBanner');
+      const tEl = document.getElementById('inAppNotifTitle');
+      const bEl = document.getElementById('inAppNotifBody');
+      if (!banner) return;
+      if (tEl) tEl.textContent = title;
+      if (bEl) bEl.textContent = body;
+      banner.classList.add('show');
+      clearTimeout(inAppNotifTimer);
+      inAppNotifTimer = setTimeout(() => banner.classList.remove('show'), 6500);
+    }
+
+    function hideInAppNotif() {
+      document.getElementById('inAppNotifBanner')?.classList.remove('show');
+    }
+
+    function copyTextWithToast(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => showToast(text));
+      } else {
+        showToast(text);
+      }
+    }
+
+    // ============================================================================
+    // AYARLAR ALT SAYFALARI & VARSAYILANLARA DÖN
+    // ============================================================================
+    const SETTINGS_SUBPAGE_TITLES = {
+      themes: 'Temalar & Yazı Boyutu',
+      datastatus: 'Veri Durumu',
+      alerts: 'Fiyat Alarmları',
+      lists: 'Takip Listelerim',
+      about: 'Hakkımızda',
+      contact: 'İletişim',
+      privacy: 'Veri Güvenliği & Gizliliği'
+    };
+
+    function openSettingsSubpage(subKey) {
+      currentSettingsSubpage = subKey;
+      const mainMenu = document.getElementById('settingsMainMenu');
+      const backBtn = document.getElementById('settingsBackBtn');
+      const titleEl = document.getElementById('settingsHeaderTitle');
+
+      document.querySelectorAll('[id^="settingsSub_"]').forEach(el => {
+        el.style.display = 'none';
+      });
+
+      if (!subKey) {
+        if (mainMenu) mainMenu.style.display = 'flex';
+        if (backBtn) backBtn.style.display = 'none';
+        if (titleEl) titleEl.textContent = 'Ayarlar';
+        updateSettingsSummaries();
+        return;
+      }
+
+      if (mainMenu) mainMenu.style.display = 'none';
+      if (backBtn) backBtn.style.display = 'inline-flex';
+      if (titleEl) titleEl.textContent = SETTINGS_SUBPAGE_TITLES[subKey] || 'Ayarlar';
+
+      const subEl = document.getElementById(`settingsSub_${subKey}`);
+      if (subEl) subEl.style.display = 'flex';
+
+      if (subKey === 'alerts') renderSettingsAlerts();
+      if (subKey === 'lists') renderSettingsUserLists();
+      if (subKey === 'themes') setFontScale(currentFontScale);
+    }
+
+    function openConfirmResetSheet() {
+      document.getElementById('confirmResetSheet')?.classList.add('open');
+    }
+
+    function resetAllDefaults() {
+      watchlistIds = catalog.filter(i => i.defaultSelected).map(i => i.id);
+      saveWatchlist();
+      userLists = [{ id: 'list_favoriler', name: 'Favorilerim', items: [] }];
+      saveUserLists();
+      priceAlerts = [];
+      savePriceAlerts();
+      selectedCategory = 'ALL';
+      setTheme('oled-dark');
+      setFontScale(1);
+      renderCategoryTabs();
+      renderWatchlist();
+      renderManageList();
+      closeTopModal();
+      openSettingsSubpage(null);
       closeAllSheets();
-      if (sheetId === 'manageSheet') {
-        selectedManageCategory = (selectedCategory && selectedCategory !== 'ALL') ? selectedCategory : 'Emtia & Altın';
+      showToast('Tüm ayarlar varsayılana döndürüldü');
+    }
+
+    // ============================================================================
+    // TAKİP LİSTELERİ (LİSTELERİM MENÜSÜ) & SAĞA KAYDIR ⭐ YILDIZ
+    // ============================================================================
+    let currentPickerInstrumentId = null;
+    let activeUserListId = userLists[0]?.id || null;
+    let editingUserListId = null;
+
+    function openListPickerSheet(instrumentId) {
+      const item = quotes[instrumentId] || catalog.find(c => c.id === instrumentId);
+      if (!item) return;
+      currentPickerInstrumentId = instrumentId;
+      const titleEl = document.getElementById('listPickerTitle');
+      const subEl = document.getElementById('listPickerSub');
+      if (titleEl) titleEl.textContent = `⭐ ${item.name}`;
+      if (subEl) subEl.textContent = 'Eklemek istediğiniz takip listelerini seçin';
+      const inp = document.getElementById('pickerNewListInput');
+      if (inp) inp.value = '';
+      renderListPicker();
+      document.getElementById('listPickerSheet')?.classList.add('open');
+    }
+
+    function renderListPicker() {
+      const container = document.getElementById('listPickerContainer');
+      if (!container || !currentPickerInstrumentId) return;
+
+      container.innerHTML = userLists.map(l => {
+        const checked = l.items.includes(currentPickerInstrumentId);
+        return `
+          <div class="list-pick-row ${checked ? 'checked' : ''}" onclick="toggleInstrumentInUserList('${l.id}', '${currentPickerInstrumentId}')">
+            <div style="display:flex; flex-direction:column; gap:2px;">
+              <span style="font-size:13px; font-weight:700;">⭐ ${l.name}</span>
+              <span style="font-size:10.5px; color:var(--text-secondary);">${l.items.length} enstrüman</span>
+            </div>
+            <span class="list-check-box">${checked ? '✓' : ''}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleInstrumentInUserList(listId, instrumentId) {
+      const list = userLists.find(l => l.id === listId);
+      if (!list) return;
+      const idx = list.items.indexOf(instrumentId);
+      if (idx >= 0) {
+        list.items.splice(idx, 1);
+        showToast(`"${list.name}" listesinden çıkarıldı`);
+      } else {
+        list.items.push(instrumentId);
+        showToast(`"${list.name}" listesine eklendi`);
+      }
+      saveUserLists();
+      renderListPicker();
+      renderListsSheet();
+      renderWatchlist();
+    }
+
+    function createNewUserListFromInput(inputId, autoAddCurrent = false, selectInSheet = false) {
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const name = inp.value.trim();
+      if (!name) {
+        showToast('Lütfen bir liste adı girin');
+        return;
+      }
+      const newList = {
+        id: 'list_' + Date.now(),
+        name: name.slice(0, 28),
+        items: (autoAddCurrent && currentPickerInstrumentId) ? [currentPickerInstrumentId] : []
+      };
+      userLists.push(newList);
+      if (selectInSheet || !activeUserListId) activeUserListId = newList.id;
+      inp.value = '';
+      saveUserLists();
+      if (autoAddCurrent) {
+        renderListPicker();
+        showToast(`"${newList.name}" oluşturuldu ve eklendi`);
+      } else {
+        renderListsSheet();
+        renderSettingsUserLists();
+        showToast(`"${newList.name}" listesi oluşturuldu`);
+      }
+      renderWatchlist();
+    }
+
+    function selectUserListInSheet(listId) {
+      activeUserListId = listId;
+      editingUserListId = null;
+      renderListsSheet();
+    }
+
+    function startEditUserList(listId) {
+      editingUserListId = listId;
+      renderListsSheet();
+      setTimeout(() => {
+        const el = document.getElementById(`editListInput_${listId}`);
+        if (el) { el.focus(); el.select(); }
+      }, 40);
+    }
+
+    function cancelEditUserList() {
+      editingUserListId = null;
+      renderListsSheet();
+    }
+
+    function saveEditUserList(listId) {
+      const el = document.getElementById(`editListInput_${listId}`);
+      if (!el) return;
+      const newName = el.value.trim();
+      if (!newName) {
+        showToast('Liste adı boş olamaz');
+        return;
+      }
+      const list = userLists.find(l => l.id === listId);
+      if (list) {
+        list.name = newName.slice(0, 28);
+        editingUserListId = null;
+        saveUserLists();
+        renderListsSheet();
+        renderSettingsUserLists();
+        showToast('Liste adı güncellendi');
+      }
+    }
+
+    function deleteUserList(listId) {
+      if (userLists.length <= 1) {
+        showToast('En az 1 takip listesi kalmalıdır');
+        return;
+      }
+      userLists = userLists.filter(l => l.id !== listId);
+      if (activeUserListId === listId) {
+        activeUserListId = userLists[0]?.id || null;
+      }
+      if (editingUserListId === listId) editingUserListId = null;
+      saveUserLists();
+      renderListsSheet();
+      renderSettingsUserLists();
+      renderWatchlist();
+      showToast('Takip listesi silindi');
+    }
+
+    function removeInstrumentFromUserList(listId, instrumentId) {
+      const list = userLists.find(l => l.id === listId);
+      if (!list) return;
+      list.items = list.items.filter(id => id !== instrumentId);
+      saveUserLists();
+      renderListsSheet();
+      renderWatchlist();
+      showToast('Enstrüman listeden çıkarıldı');
+    }
+
+    // ============================================================================
+    // LİSTE KARTLARI: SOLA KAYDIR (+ ENSTRÜMAN), SAĞA KAYDIR (SİL), BASILI TUT & SIRALA
+    // ============================================================================
+    let listDragState = {
+      active: false,
+      draggedId: null,
+      timer: null,
+      startX: 0,
+      startY: 0,
+      lastClientX: 0,
+      lastClientY: 0,
+      pointerOffsetX: 0,
+      pointerOffsetY: 0,
+      baseLeft: 0,
+      ghostEl: null,
+      suppressClickUntil: 0
+    };
+
+    let listSwipeState = {
+      tracking: false,
+      swiping: false,
+      id: null,
+      rowEl: null,
+      cardEl: null,
+      startX: 0,
+      startY: 0,
+      baseOffset: 0,
+      currentOffset: 0,
+      openId: null,
+      openDir: 0 // -1: sola açık (+ enstrüman), +1: sağa açık (sil)
+    };
+
+    function closeAllListSwipes(exceptId = null) {
+      document.querySelectorAll('.list-swipe-card').forEach(card => {
+        const id = card.getAttribute('data-list-id');
+        if (exceptId && id === exceptId) return;
+        card.style.transform = 'translateX(0px)';
+      });
+      if (!exceptId || listSwipeState.openId !== exceptId) {
+        listSwipeState.openId = null;
+        listSwipeState.openDir = 0;
+      }
+    }
+
+    function handleListCardClick(event, listId) {
+      if (listDragState.active || listSwipeState.swiping || Date.now() < listDragState.suppressClickUntil) {
+        event.preventDefault();
+        event.stopPropagation();
+        return;
+      }
+      if (listSwipeState.openId === listId) {
+        closeAllListSwipes();
+        return;
+      }
+      if (listSwipeState.openId) closeAllListSwipes();
+      selectUserListInSheet(listId);
+    }
+
+    function onListCardPointerDown(event, listId, isGrip = false) {
+      if (event.button && event.button !== 0) return;
+      const card = event.currentTarget.closest('.list-swipe-card');
+      const row = event.currentTarget.closest('.swipe-row');
+      if (!card || !row) return;
+
+      listDragState.startX = event.clientX;
+      listDragState.startY = event.clientY;
+      listDragState.lastClientX = event.clientX;
+      listDragState.lastClientY = event.clientY;
+      listDragState.draggedId = listId;
+      clearTimeout(listDragState.timer);
+
+      if (!isGrip) {
+        if (listSwipeState.openId && listSwipeState.openId !== listId) {
+          closeAllListSwipes(listId);
+        }
+        listSwipeState.tracking = true;
+        listSwipeState.swiping = false;
+        listSwipeState.id = listId;
+        listSwipeState.rowEl = row;
+        listSwipeState.cardEl = card;
+        listSwipeState.startX = event.clientX;
+        listSwipeState.startY = event.clientY;
+        listSwipeState.baseOffset = (listSwipeState.openId === listId) ? (listSwipeState.openDir * 90) : 0;
+        listSwipeState.currentOffset = listSwipeState.baseOffset;
+      }
+
+      const holdDelay = isGrip ? 40 : 300;
+      listDragState.timer = setTimeout(() => {
+        if (listSwipeState.swiping) return;
+        listSwipeState.tracking = false;
+        closeAllListSwipes();
+        listDragState.active = true;
+        spawnFloatingGhost(card, row, 'listsSheetTabsWrap', listDragState);
+        if (navigator.vibrate) {
+          try { navigator.vibrate(25); } catch (e) {}
+        }
+      }, holdDelay);
+    }
+
+    function onGlobalListPointerMove(event) {
+      if (listDragState.active && listDragState.draggedId) {
+        event.preventDefault();
+        listDragState.lastClientX = event.clientX;
+        listDragState.lastClientY = event.clientY;
+        updateFloatingGhostPosition(listDragState, event.clientX, event.clientY, document.querySelector('#listsSheet .sheet-body'));
+
+        const elemBelow = document.elementFromPoint(event.clientX, event.clientY);
+        const targetCard = elemBelow ? elemBelow.closest('.list-swipe-card') : null;
+        if (!targetCard) return;
+
+        const targetId = targetCard.getAttribute('data-list-id');
+        if (!targetId || targetId === listDragState.draggedId) return;
+
+        const rect = targetCard.getBoundingClientRect();
+        const midY = rect.top + rect.height / 2;
+        const fromIdx = userLists.findIndex(l => l.id === listDragState.draggedId);
+        const toIdx = userLists.findIndex(l => l.id === targetId);
+        if (fromIdx < 0 || toIdx < 0) return;
+
+        if ((fromIdx < toIdx && event.clientY > midY - 4) ||
+            (fromIdx > toIdx && event.clientY < midY + 4)) {
+          animateFlipReorder('listsSheetTabsWrap', '.swipe-row[data-list-swipe]', 'data-list-swipe', listDragState.draggedId, () => {
+            const [moved] = userLists.splice(fromIdx, 1);
+            const newTargetIdx = userLists.findIndex(l => l.id === targetId);
+            const insertIdx = fromIdx < toIdx ? newTargetIdx + 1 : newTargetIdx;
+            userLists.splice(insertIdx, 0, moved);
+            saveUserLists();
+            renderListsSheet();
+          });
+        }
+        return;
+      }
+
+      if (listSwipeState.tracking && listSwipeState.cardEl) {
+        const dx = event.clientX - listSwipeState.startX;
+        const dy = event.clientY - listSwipeState.startY;
+
+        if (!listSwipeState.swiping) {
+          if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
+            clearTimeout(listDragState.timer);
+            listSwipeState.tracking = false;
+            listDragState.draggedId = null;
+            return;
+          }
+          if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+            clearTimeout(listDragState.timer);
+            listDragState.draggedId = null;
+            listSwipeState.swiping = true;
+            listSwipeState.rowEl?.classList.add('swiping');
+          }
+        }
+
+        if (listSwipeState.swiping) {
+          event.preventDefault();
+          let nextOffset = listSwipeState.baseOffset + dx;
+          nextOffset = Math.max(-135, Math.min(135, nextOffset));
+          listSwipeState.currentOffset = nextOffset;
+          listSwipeState.cardEl.style.transform = `translateX(${nextOffset}px)`;
+        }
+        return;
+      }
+
+      if (listDragState.draggedId && !listDragState.active) {
+        const dx = Math.abs(event.clientX - listDragState.startX);
+        const dy = Math.abs(event.clientY - listDragState.startY);
+        if (dx > 8 || dy > 8) {
+          clearTimeout(listDragState.timer);
+          listDragState.draggedId = null;
+        }
+      }
+    }
+
+    function onGlobalListPointerUp() {
+      clearTimeout(listDragState.timer);
+
+      if (listSwipeState.swiping && listSwipeState.cardEl) {
+        listSwipeState.rowEl?.classList.remove('swiping');
+        const offset = listSwipeState.currentOffset;
+        const swipedId = listSwipeState.id;
+
+        if (offset <= -110) {
+          // Tam sola çekti -> direkt Listeye Enstrüman Ekle modalını aç
+          listSwipeState.cardEl.style.transform = 'translateX(0px)';
+          listSwipeState.openId = null;
+          listSwipeState.openDir = 0;
+          openListAddInstSheet(swipedId);
+        } else if (offset >= 110) {
+          // Tam sağa çekti -> Listeyi Sil
+          listSwipeState.cardEl.style.transform = 'translateX(0px)';
+          listSwipeState.openId = null;
+          listSwipeState.openDir = 0;
+          deleteUserList(swipedId);
+        } else if (offset <= -42) {
+          // Sola açık bırak (+ Enstrüman Ekle butonu görünsün)
+          listSwipeState.cardEl.style.transform = 'translateX(-90px)';
+          listSwipeState.openId = swipedId;
+          listSwipeState.openDir = -1;
+        } else if (offset >= 42) {
+          // Sağa açık bırak (Listeyi Sil butonu görünsün)
+          listSwipeState.cardEl.style.transform = 'translateX(90px)';
+          listSwipeState.openId = swipedId;
+          listSwipeState.openDir = 1;
+        } else {
+          listSwipeState.cardEl.style.transform = 'translateX(0px)';
+          if (listSwipeState.openId === swipedId) {
+            listSwipeState.openId = null;
+            listSwipeState.openDir = 0;
+          }
+        }
+        listDragState.suppressClickUntil = Date.now() + 260;
+      }
+
+      listSwipeState.tracking = false;
+      listSwipeState.swiping = false;
+      listSwipeState.rowEl = null;
+      listSwipeState.cardEl = null;
+
+      if (listDragState.active) {
+        const droppedListId = listDragState.draggedId;
+        listDragState.suppressClickUntil = Date.now() + 280;
+        listDragState.active = false;
+        listDragState.draggedId = null;
+        settleAndRemoveFloatingGhost('listsSheetTabsWrap', 'data-list-swipe', droppedListId, '.list-swipe-card', 'data-list-id', listDragState);
+      } else {
+        listDragState.draggedId = null;
+      }
+    }
+
+    window.addEventListener('pointermove', onGlobalListPointerMove, { passive: false });
+    window.addEventListener('pointerup', onGlobalListPointerUp);
+    window.addEventListener('pointercancel', onGlobalListPointerUp);
+
+    // ============================================================================
+    // LİSTEYE ENSTRÜMAN EKLE / ÇIKAR MODALI (#listAddInstSheet)
+    // ============================================================================
+    let listAddTargetId = null;
+    let listAddCategory = 'Emtia & Altın';
+
+    function openListAddInstSheet(listId) {
+      const list = userLists.find(l => l.id === listId);
+      if (!list) return;
+      listAddTargetId = listId;
+      activeUserListId = listId;
+      const inp = document.getElementById('listAddSearchInput');
+      if (inp) inp.value = '';
+      document.getElementById('listAddInstTitle').textContent = `⭐ ${list.name} — Enstrüman Ekle`;
+      selectListAddCategory(listAddCategory);
+      document.getElementById('listAddInstSheet')?.classList.add('open');
+    }
+
+    function selectListAddCategory(cat) {
+      listAddCategory = cat;
+      document.querySelectorAll('#listAddCatTabs .cat-tab').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-la-cat') === cat);
+      });
+      renderListAddInstBody();
+    }
+
+    function toggleInstrumentInTargetList(instId) {
+      const list = userLists.find(l => l.id === listAddTargetId);
+      if (!list) return;
+      const idx = list.items.indexOf(instId);
+      if (idx >= 0) {
+        list.items.splice(idx, 1);
+      } else {
+        list.items.push(instId);
+      }
+      saveUserLists();
+      renderListAddInstBody();
+      renderListsSheet();
+      renderWatchlist();
+    }
+
+    function renderListAddInstBody() {
+      const container = document.getElementById('listAddInstBody');
+      const subEl = document.getElementById('listAddInstSub');
+      const list = userLists.find(l => l.id === listAddTargetId);
+      if (!container || !list) return;
+
+      const query = (document.getElementById('listAddSearchInput')?.value || '').trim().toLowerCase();
+      const scoped = listAddCategory === 'ALL'
+        ? [...catalog]
+        : catalog.filter(i => i.category === listAddCategory);
+
+      if (subEl) {
+        subEl.textContent = `Bu listede toplam ${list.items.length} enstrüman ekli`;
+      }
+
+      const filtered = scoped.filter(i =>
+        !query || i.name.toLowerCase().includes(query) || i.code.toLowerCase().includes(query)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div style="text-align:center; padding:24px 12px; color:var(--text-secondary); font-size:12px;">Eşleşen enstrüman bulunamadı.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => {
+        const isIn = list.items.includes(item.id);
+        const q = quotes[item.id] || item;
+        return `
+          <div class="manage-item">
+            <div class="manage-item-left">
+              <div class="manage-item-title">
+                <span>${item.name}</span>
+                ${renderFeedBadge(item.feedType)}
+              </div>
+              <div class="manage-item-sub">${item.code} • <strong>${formatPriceWithUnit(q)}</strong></div>
+            </div>
+            <button class="toggle-btn ${isIn ? 'added' : 'not-added'}" onclick="toggleInstrumentInTargetList('${item.id}')">
+              ${isIn ? 'Çıkar' : '+ Ekle'}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderListsSheet() {
+      const tabsWrap = document.getElementById('listsSheetTabsWrap');
+      const itemsHeader = document.getElementById('listsSheetItemsHeader');
+      const itemsContainer = document.getElementById('listsSheetItemsContainer');
+      const subEl = document.getElementById('listsSheetSub');
+      if (!tabsWrap || !itemsContainer) return;
+      if (listSwipeState.swiping) return;
+
+      if (!userLists.some(l => l.id === activeUserListId)) {
+        activeUserListId = userLists[0]?.id || null;
+      }
+      if (subEl) {
+        subEl.textContent = `Sola kaydır: + Enstrüman • Sağa kaydır: Sil • Basılı tut: Sırala`;
+      }
+
+      // Kullanıcı listeleri kartları (Sola/Sağa Kaydırma + Basılı Tut & Sırala + Düzenle)
+      tabsWrap.innerHTML = userLists.map(l => {
+        const isActive = l.id === activeUserListId;
+        const isEditing = l.id === editingUserListId;
+        const isDraggingThis = listDragState.active && listDragState.draggedId === l.id;
+        const openTransform = (listSwipeState.openId === l.id) ? `style="transform:translateX(${listSwipeState.openDir * 90}px)"` : '';
+
+        if (isEditing) {
+          return `
+            <div class="manage-item" style="border-color:var(--accent); background:var(--accent-soft);">
+              <input type="text" id="editListInput_${l.id}" class="sheet-search-input" style="flex:1; padding:6px 9px;" value="${l.name.replace(/"/g, '&quot;')}" onkeydown="if(event.key==='Enter') saveEditUserList('${l.id}')" />
+              <div class="manage-actions">
+                <button class="toggle-btn not-added" onclick="saveEditUserList('${l.id}')">Kaydet</button>
+                <button class="order-btn" onclick="cancelEditUserList()" title="İptal">✕</button>
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="swipe-row ${isDraggingThis ? 'drop-target-slot' : ''}" data-list-swipe="${l.id}">
+            <div class="swipe-actions-bg">
+              <button class="swipe-action-btn delete-btn" onclick="event.stopPropagation(); closeAllListSwipes(); deleteUserList('${l.id}')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                <span>Listeyi Sil</span>
+              </button>
+              <button class="swipe-action-btn add-inst-btn" onclick="event.stopPropagation(); closeAllListSwipes(); openListAddInstSheet('${l.id}')">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Enstrüman Ekle</span>
+              </button>
+            </div>
+
+            <div class="list-swipe-card ${isActive ? 'active-list' : ''}"
+                 data-list-id="${l.id}" ${openTransform}
+                 onpointerdown="onListCardPointerDown(event, '${l.id}', false)"
+                 onclick="handleListCardClick(event, '${l.id}')">
+              <div style="display:flex; align-items:center; gap:8px; min-width:0; flex:1;">
+                <div class="drag-grip" title="Basılı tutup sürükleyerek sıralayın"
+                     onpointerdown="event.stopPropagation(); onListCardPointerDown(event, '${l.id}', true)">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/>
+                    <circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/>
+                    <circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/>
+                  </svg>
+                </div>
+                <div class="manage-item-left">
+                  <div class="manage-item-title">
+                    <span>⭐ ${l.name}</span>
+                    ${isActive ? '<span class="feed-badge delayed" style="font-size:8.5px;">SEÇİLİ</span>' : ''}
+                  </div>
+                  <div class="manage-item-sub">${l.items.length} enstrüman ekli</div>
+                </div>
+              </div>
+              <div class="manage-actions" onclick="event.stopPropagation()">
+                <button class="order-btn" title="Liste Adını Düzenle" onclick="startEditUserList('${l.id}')">✎</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      tabsWrap.classList.toggle('is-reordering-list', Boolean(listDragState.active && listDragState.draggedId));
+
+      const activeList = userLists.find(l => l.id === activeUserListId);
+      if (!activeList) {
+        if (itemsHeader) itemsHeader.innerHTML = '';
+        itemsContainer.innerHTML = '';
+        return;
+      }
+
+      if (itemsHeader) {
+        itemsHeader.innerHTML = `
+          <span style="font-size:12px; font-weight:700; color:var(--text-secondary);">⭐ ${activeList.name} (${activeList.items.length})</span>
+          <span style="font-size:10.5px; color:var(--text-muted);">Piyasalarda sağa kaydırarak ekleyebilirsiniz</span>
+        `;
+      }
+
+      const liveItems = activeList.items.map(id => quotes[id]).filter(Boolean);
+      if (liveItems.length === 0) {
+        itemsContainer.innerHTML = `
+          <div class="empty-watchlist" style="margin-top:4px; padding:24px 14px;">
+            <h3>Bu listede henüz enstrüman yok</h3>
+            <p><strong>Piyasalar</strong> ekranında herhangi bir enstrümanı <strong>sağa kaydırıp ⭐ Yıldız</strong> butonuna basarak bu listeye ekleyebilirsiniz.</p>
+            <button class="icon-btn primary-action" style="margin:0 auto;" onclick="closeAllSheets()">Piyasalara Git</button>
+          </div>
+        `;
+        return;
+      }
+
+      itemsContainer.innerHTML = liveItems.map(item => {
+        const isUp = item.changePercent >= 0;
+        const sign = item.changePercent > 0 ? '+' : '';
+        const changeClass = item.changePercent > 0 ? 'up' : (item.changePercent < 0 ? 'down' : 'neutral');
+        return `
+          <div class="manage-item" style="cursor:pointer;" onclick="openInstrumentDetail('${item.id}')">
+            <div class="manage-item-left">
+              <div class="manage-item-title">
+                <span>${item.name}</span>
+                ${renderFeedBadge(item.feedType)}
+              </div>
+              <div class="manage-item-sub">${item.code} • ${item.category}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="quote-values">
+                <div class="quote-price" style="font-size:calc(12.5px * var(--font-scale));">${formatPriceWithUnit(item)}</div>
+                <div class="change-pill ${changeClass}">
+                  <span>${isUp ? '▲' : '▼'}</span>
+                  <span>${sign}%${formatNumber(item.changePercent, 2)}</span>
+                </div>
+              </div>
+              <button class="order-btn" title="Listeden Çıkar" onclick="event.stopPropagation(); removeInstrumentFromUserList('${activeList.id}', '${item.id}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSettingsUserLists() {
+      const container = document.getElementById('settingsUserListsContainer');
+      if (!container) return;
+
+      container.innerHTML = userLists.map(l => `
+        <div class="manage-item">
+          <div class="manage-item-left" style="cursor:pointer;" onclick="activeUserListId='${l.id}'; openSheet('listsSheet')">
+            <div class="manage-item-title">⭐ ${l.name}</div>
+            <div class="manage-item-sub">${l.items.length} enstrüman ekli • Görüntülemek için dokunun</div>
+          </div>
+          <div class="manage-actions">
+            ${userLists.length > 1 ? `<button class="toggle-btn added" onclick="deleteUserList('${l.id}')">Sil</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ============================================================================
+    // FİYAT ALARMLARI (<=, =, >=) & SOLA KAYDIR 🔔 + BİLDİRİM MOTORU
+    // ============================================================================
+    let currentAlertInstrumentId = null;
+    let currentAlertOp = '>=';
+
+    function getOpSymbol(op) {
+      if (op === '<=') return '≤';
+      if (op === '>=') return '≥';
+      return '=';
+    }
+
+    function openAlertSheet(instrumentId) {
+      const item = quotes[instrumentId];
+      if (!item) return;
+      currentAlertInstrumentId = instrumentId;
+      currentAlertOp = '>=';
+
+      document.getElementById('alertSheetTitle').textContent = `🔔 ${item.name} Alarmı`;
+      document.getElementById('alertSheetCurrentPrice').textContent = `Güncel Fiyat: ${formatPriceWithUnit(item)}`;
+
+      const inp = document.getElementById('alertTargetInput');
+      if (inp) {
+        inp.value = Number(item.price).toFixed(item.decimals);
+      }
+
+      selectAlertOp('>=');
+      renderAlertExistingList();
+      document.getElementById('alertSheet')?.classList.add('open');
+
+      // Bildirim izni iste (Android 13+ veya Tarayıcı)
+      if (window.AndroidBridge && typeof window.AndroidBridge.requestNotificationPermission === 'function') {
+        try { window.AndroidBridge.requestNotificationPermission(); } catch (e) {}
+      } else if ('Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().catch(() => {});
+      }
+    }
+
+    function selectAlertOp(op) {
+      currentAlertOp = op;
+      document.querySelectorAll('#alertOpGrid .op-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-op') === op);
+      });
+    }
+
+    function adjustAlertTargetPct(pct) {
+      const item = quotes[currentAlertInstrumentId];
+      const inp = document.getElementById('alertTargetInput');
+      if (!item || !inp) return;
+      const nextVal = item.price * (1 + pct / 100);
+      inp.value = nextVal.toFixed(item.decimals);
+      if (pct < 0) selectAlertOp('<=');
+      else if (pct > 0) selectAlertOp('>=');
+    }
+
+    function saveNewPriceAlert() {
+      const item = quotes[currentAlertInstrumentId];
+      const inp = document.getElementById('alertTargetInput');
+      if (!item || !inp) return;
+      const target = parseFloat(String(inp.value).replace(',', '.'));
+      if (isNaN(target) || target <= 0) {
+        showToast('Geçerli bir hedef fiyat girin');
+        return;
+      }
+
+      const alertObj = {
+        id: 'al_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        instrumentId: item.id,
+        name: item.name,
+        code: item.code,
+        unit: item.unit || '',
+        unitPos: item.unitPos || 'suffix',
+        decimals: item.decimals ?? 2,
+        op: currentAlertOp,
+        target: target,
+        enabled: true,
+        triggered: false,
+        lastPrice: item.price,
+        createdAt: Date.now()
+      };
+
+      priceAlerts.unshift(alertObj);
+      savePriceAlerts();
+      renderAlertExistingList();
+      renderWatchlist();
+      showToast(`Alarm kuruldu: ${item.name} ${getOpSymbol(currentAlertOp)} ${formatNumber(target, item.decimals)}`);
+    }
+
+    function deletePriceAlert(alertId) {
+      priceAlerts = priceAlerts.filter(a => a.id !== alertId);
+      savePriceAlerts();
+      renderAlertExistingList();
+      renderSettingsAlerts();
+      renderWatchlist();
+      showToast('Fiyat alarmı silindi');
+    }
+
+    function reactivatePriceAlert(alertId) {
+      const a = priceAlerts.find(x => x.id === alertId);
+      if (!a) return;
+      a.triggered = false;
+      a.enabled = true;
+      const q = quotes[a.instrumentId];
+      if (q && q.price) a.lastPrice = q.price;
+      savePriceAlerts();
+      renderAlertExistingList();
+      renderSettingsAlerts();
+      renderWatchlist();
+      showToast('Alarm tekrar aktifleştirildi');
+    }
+
+    function renderAlertExistingList() {
+      const wrap = document.getElementById('alertExistingWrap');
+      if (!wrap || !currentAlertInstrumentId) return;
+      const list = priceAlerts.filter(a => a.instrumentId === currentAlertInstrumentId);
+      if (list.length === 0) {
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = `<div style="font-size:11px; font-weight:700; color:var(--text-secondary);">Bu Enstrümandaki Alarmlar</div>` +
+        list.map(a => `
+          <div class="manage-item">
+            <div class="manage-item-left">
+              <div class="manage-item-title">
+                <span>${getOpSymbol(a.op)} ${formatNumber(a.target, a.decimals)} ${a.unit}</span>
+                ${a.triggered ? '<span class="feed-badge delayed">TETİKLENDİ</span>' : '<span class="feed-badge live">AKTİF</span>'}
+              </div>
+              <div class="manage-item-sub">${a.name} (${a.code})</div>
+            </div>
+            <div class="manage-actions">
+              ${a.triggered ? `<button class="toggle-btn not-added" onclick="reactivatePriceAlert('${a.id}')">Yenile</button>` : ''}
+              <button class="toggle-btn added" onclick="deletePriceAlert('${a.id}')">Sil</button>
+            </div>
+          </div>
+        `).join('');
+    }
+
+    function renderSettingsAlerts() {
+      const container = document.getElementById('settingsAlertsList');
+      if (!container) return;
+      if (priceAlerts.length === 0) {
+        container.innerHTML = `
+          <div style="text-align:center; padding:26px 12px; color:var(--text-secondary); font-size:12px; background:var(--bg-surface); border-radius:12px; border:1px dashed var(--border-strong);">
+            Henüz kurulu fiyat alarmınız yok.
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = priceAlerts.map(a => {
+        const q = quotes[a.instrumentId];
+        const liveStr = q ? formatPriceWithUnit(q) : '--';
+        return `
+          <div class="manage-item">
+            <div class="manage-item-left">
+              <div class="manage-item-title">
+                <span>${a.name}</span>
+                <span style="font-family:'JetBrains Mono',monospace; color:var(--accent);">${getOpSymbol(a.op)} ${formatNumber(a.target, a.decimals)}</span>
+              </div>
+              <div class="manage-item-sub">
+                Güncel: ${liveStr} • ${a.triggered ? '✅ Tetiklendi' : '🔔 Bekliyor'}
+              </div>
+            </div>
+            <div class="manage-actions">
+              ${a.triggered ? `<button class="toggle-btn not-added" onclick="reactivatePriceAlert('${a.id}')">Yenile</button>` : ''}
+              <button class="toggle-btn added" onclick="deletePriceAlert('${a.id}')">Sil</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function checkPriceAlertsFromQuotes() {
+      let anyChanged = false;
+      for (const a of priceAlerts) {
+        if (!a.enabled || a.triggered) continue;
+        const q = quotes[a.instrumentId];
+        if (!q || !q.price || q.price <= 0) continue;
+
+        const cur = q.price;
+        const prev = (typeof a.lastPrice === 'number' && a.lastPrice > 0) ? a.lastPrice : cur;
+        let hit = false;
+
+        if (a.op === '<=' && cur <= a.target) hit = true;
+        else if (a.op === '>=' && cur >= a.target) hit = true;
+        else if (a.op === '=') {
+          const tol = Math.max(Math.pow(10, -(a.decimals || 2)) * 0.5, a.target * 0.0002);
+          const exactHit = Math.abs(cur - a.target) <= tol;
+          const crossed = (prev < a.target && cur >= a.target) || (prev > a.target && cur <= a.target);
+          if (exactHit || crossed) hit = true;
+        }
+
+        a.lastPrice = cur;
+
+        if (hit) {
+          a.triggered = true;
+          a.enabled = false;
+          anyChanged = true;
+          firePriceAlertNotification(a, cur);
+        }
+      }
+      if (anyChanged) {
+        savePriceAlerts();
+        if (currentSettingsSubpage === 'alerts') renderSettingsAlerts();
+        renderAlertExistingList();
+      }
+    }
+
+    function firePriceAlertNotification(alertObj, currentPrice) {
+      const opSym = getOpSymbol(alertObj.op);
+      const curFmt = formatNumber(currentPrice, alertObj.decimals) + (alertObj.unit ? ' ' + alertObj.unit : '');
+      const targetFmt = formatNumber(alertObj.target, alertObj.decimals) + (alertObj.unit ? ' ' + alertObj.unit : '');
+      const title = `🔔 Fiyat Alarmı: ${alertObj.name}`;
+      const body = `${alertObj.name} hedefe ulaştı (${opSym} ${targetFmt}). Güncel fiyat: ${curFmt}`;
+
+      // 1. Uygulama içi üst bildirim banner'ı
+      showInAppNotif(title, body);
+
+      // 2. Native Android bildirim çubuğu bildirimi
+      if (window.AndroidBridge && typeof window.AndroidBridge.showAlertNotification === 'function') {
+        try {
+          window.AndroidBridge.showAlertNotification(title, body, Math.floor(Math.random() * 100000));
+          return;
+        } catch (e) {}
+      }
+
+      // 3. Web Tarayıcı Notification API (izin verildiyse)
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body: body, icon: '/logo.png' });
+        } catch (e) {}
+      }
+    }
+
+    // ============================================================================
+    // SHEET (MODAL) & ANDROID GERİ TUŞU NAVİGASYON YIĞINI (BACK STACK)
+    // ============================================================================
+    let navHistory = []; // ['manageSheet', 'calendarSheet', 'settingsSheet']
+    let activeMainSheet = null;
+
+    function updateBottomNavHighlight(sheetId) {
+      document.getElementById('navWatchlist')?.classList.toggle('active', !sheetId);
+      document.getElementById('navLists')?.classList.toggle('active', sheetId === 'listsSheet');
+      document.getElementById('navManage')?.classList.toggle('active', sheetId === 'manageSheet');
+      document.getElementById('navCalendar')?.classList.toggle('active', sheetId === 'calendarSheet');
+      document.getElementById('navSettings')?.classList.toggle('active', sheetId === 'settingsSheet');
+    }
+
+    function openSheet(sheetId, fromBack = false) {
+      // Detay/alarm/liste gibi üst katman modallarını sadece kapatmadan açmak için:
+      if (sheetId === 'detailSheet') {
+        document.getElementById('detailSheet')?.classList.add('open');
+        return;
+      }
+
+      if (!fromBack && activeMainSheet && activeMainSheet !== sheetId) {
+        navHistory.push(activeMainSheet);
+        if (navHistory.length > 12) navHistory.shift();
+      } else if (!fromBack && !activeMainSheet && sheetId) {
+        navHistory.push('HOME');
+      }
+
+      document.querySelectorAll('.sheet-backdrop').forEach(el => el.classList.remove('open'));
+      activeMainSheet = sheetId;
+
+      if (sheetId === 'listsSheet') {
+        editingUserListId = null;
+        renderListsSheet();
+      } else if (sheetId === 'manageSheet') {
+        selectedManageCategory = (selectedCategory && selectedCategory !== 'ALL' && !selectedCategory.startsWith('LIST:'))
+          ? selectedCategory : 'Emtia & Altın';
         const searchInput = document.getElementById('instrumentSearchInput');
         if (searchInput) searchInput.value = '';
         renderManageList();
-        document.getElementById('navManage').classList.add('active');
-        document.getElementById('navWatchlist').classList.remove('active');
       } else if (sheetId === 'calendarSheet') {
         toggleCalFilterDrawer(false);
         renderCalFilterBars();
@@ -2854,22 +5333,77 @@
         } else {
           renderEconomicCalendar();
         }
-        document.getElementById('navCalendar').classList.add('active');
-        document.getElementById('navWatchlist').classList.remove('active');
       } else if (sheetId === 'settingsSheet') {
-        document.getElementById('navSettings').classList.add('active');
-        document.getElementById('navWatchlist').classList.remove('active');
+        openSettingsSubpage(null);
       }
+
+      updateBottomNavHighlight(sheetId);
       document.getElementById(sheetId)?.classList.add('open');
     }
 
-    function closeAllSheets() {
-      document.querySelectorAll('.sheet-backdrop').forEach(el => el.classList.remove('open'));
-      document.getElementById('navWatchlist').classList.add('active');
-      document.getElementById('navManage').classList.remove('active');
-      document.getElementById('navCalendar')?.classList.remove('active');
-      document.getElementById('navSettings').classList.remove('active');
+    function closeTopModal() {
+      const topModals = ['confirmResetSheet', 'listAddInstSheet', 'alertSheet', 'listPickerSheet', 'detailSheet'];
+      for (const id of topModals) {
+        const el = document.getElementById(id);
+        if (el && el.classList.contains('open')) {
+          el.classList.remove('open');
+          return true;
+        }
+      }
+      return false;
     }
+
+    function closeAllSheets(clearHistory = true) {
+      document.querySelectorAll('.sheet-backdrop').forEach(el => el.classList.remove('open'));
+      activeMainSheet = null;
+      currentSettingsSubpage = null;
+      if (clearHistory) navHistory = [];
+      updateBottomNavHighlight(null);
+    }
+
+    // Android Donanım / Hareket Geri Tuşu İşleyicisi (MainActivity.kt tarafından çağrılır)
+    window.__handleAndroidBack = function () {
+      // 1. Üst katman modalları (Onay, Alarm, Liste Seçici, Detay Grafiği)
+      if (closeTopModal()) return true;
+
+      // 2. Takvim filtre çekmecesi açıksa önce onu kapat
+      if (activeMainSheet === 'calendarSheet' && calFilterOpen) {
+        toggleCalFilterDrawer(false);
+        return true;
+      }
+
+      // 3. Ayarlar içinde bir alt sayfadaysak Ayarlar ana menüsüne dön
+      if (activeMainSheet === 'settingsSheet' && currentSettingsSubpage) {
+        openSettingsSubpage(null);
+        return true;
+      }
+
+      // 4. Ana sheet'lerden birindeysek bir önceki ekrana dön
+      if (activeMainSheet) {
+        const prev = navHistory.pop();
+        if (prev && prev !== 'HOME') {
+          openSheet(prev, true);
+        } else {
+          closeAllSheets(true);
+        }
+        return true;
+      }
+
+      // 5. Ana ekranda açık bir kaydırma (swipe) satırı varsa kapat
+      if (swipeState.openId) {
+        closeAllOpenSwipes();
+        return true;
+      }
+
+      // 6. Ana ekranda özel bir kategori/listede isek Tümü'ne dön
+      if (selectedCategory !== 'ALL') {
+        selectCategory('ALL');
+        return true;
+      }
+
+      // 7. En kök ekrandayız (Piyasalar -> Tümü) -> Android çift basışla çıkışa izin ver
+      return false;
+    };
 
     // ============================================================================
     // BAŞLATMA, NATIVE ANDROID / PWA ALGILAMA VE PERİYODİK YENİLEME
@@ -2885,6 +5419,10 @@
         navigator.serviceWorker.register('/sw.js').catch(() => {});
       }
     })();
+
+    renderCategoryTabs();
+    updateSettingsSummaries();
+    syncAlertsToAndroid();
 
     fetchMarketFromBot(false);
     setInterval(() => {

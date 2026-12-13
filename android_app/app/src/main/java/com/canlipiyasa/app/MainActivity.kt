@@ -1,33 +1,134 @@
 package com.canlipiyasa.app
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
+import android.webkit.JavascriptInterface
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import java.io.ByteArrayInputStream
 
 /**
- * CanlıPiyasa — %100 Reklamsız Native Android Uygulaması
+ * CanlıPiyasa v3 — %100 Reklamsız Native Android Uygulaması
  *
  * - Sanal HTTPS kaynağı (https://appassets.androidplatform.net/) üzerinden assets/public
- *   dosyalarını sunar; böylece /logo.png, fetch('/api/market'), fetch('/api/history') ve
- *   localStorage hiçbir file:// kısıtlamasına takılmadan birebir çalışır.
- * - Uygulama içi yerleşik MarketBotService (Kotlin) arka planda paralel olarak
- *   Yahoo Finance, Truncgil Serbest Piyasa ve Binance Top 50 API'lerini tarar.
+ *   dosyalarını sunar.
+ * - Uygulama içi Android Geri Tuşu yığını (önce açık modallar/alt sayfalar/sekmeler geri döner,
+ *   ana ekranda 2 kez basılınca çıkar).
+ * - Gerçek Android Bildirim Çubuğu fiyat alarmı bildirimi (<=, =, >=).
  */
 class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private lateinit var marketBot: MarketBotService
+    private var lastBackPressMs: Long = 0L
 
     companion object {
         private const val VIRTUAL_HOST = "appassets.androidplatform.net"
+        const val ALERT_CHANNEL_ID = "canlipiyasa_price_alerts"
+        private const val REQ_POST_NOTIFICATIONS = 1001
+    }
+
+    inner class AndroidBridge {
+        @JavascriptInterface
+        fun syncAlerts(alertsJson: String) {
+            marketBot.syncAlertsFromJson(alertsJson)
+        }
+
+        @JavascriptInterface
+        fun showAlertNotification(title: String, body: String, notifId: Int) {
+            sendPriceAlertNotification(applicationContext, title, body, notifId)
+        }
+
+        @JavascriptInterface
+        fun requestNotificationPermission() {
+            runOnUiThread {
+                ensureNotificationPermission()
+            }
+        }
+
+        @JavascriptInterface
+        fun showToast(msg: String) {
+            runOnUiThread {
+                Toast.makeText(this@MainActivity, msg, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                ALERT_CHANNEL_ID,
+                "Fiyat Alarmları",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Hedef fiyata ulaşan enstrümanlar için anlık bildirimler"
+                enableVibration(true)
+            }
+            val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            nm.createNotificationChannel(channel)
+        }
+    }
+
+    private fun ensureNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    REQ_POST_NOTIFICATIONS
+                )
+            }
+        }
+    }
+
+    private fun sendPriceAlertNotification(ctx: Context, title: String, body: String, notifId: Int) {
+        try {
+            val launchIntent = Intent(ctx, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            }
+            val pendingFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            } else {
+                PendingIntent.FLAG_UPDATE_CURRENT
+            }
+            val pendingIntent = PendingIntent.getActivity(ctx, notifId, launchIntent, pendingFlags)
+
+            val notif = NotificationCompat.Builder(ctx, ALERT_CHANNEL_ID)
+                .setSmallIcon(R.mipmap.ic_launcher)
+                .setContentTitle(title)
+                .setContentText(body)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setDefaults(NotificationCompat.DEFAULT_ALL)
+                .setAutoCancel(true)
+                .setContentIntent(pendingIntent)
+                .build()
+
+            val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            nm.notify(notifId, notif)
+        } catch (_: Exception) {}
     }
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -37,7 +138,13 @@ class MainActivity : AppCompatActivity() {
         window.statusBarColor = Color.parseColor("#0A0B0E")
         window.navigationBarColor = Color.parseColor("#12141A")
 
+        createNotificationChannel()
+        ensureNotificationPermission()
+
         marketBot = MarketBotService(applicationContext)
+        marketBot.onAlertTriggered = { title, body, notifId ->
+            sendPriceAlertNotification(applicationContext, title, body, notifId)
+        }
         marketBot.startPeriodicSync()
 
         webView = WebView(this)
@@ -53,6 +160,8 @@ class MainActivity : AppCompatActivity() {
             allowContentAccess = true
             mediaPlaybackRequiresUserGesture = false
         }
+
+        webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(
@@ -141,11 +250,20 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 webView.evaluateJavascript(
-                    "(function(){ const open = document.querySelector('.sheet-backdrop.open'); if(open){ closeAllSheets(); return true; } return false; })()"
+                    "(function(){ return (typeof window.__handleAndroidBack === 'function') ? window.__handleAndroidBack() : false; })()"
                 ) { result ->
                     if (result != "true") {
-                        isEnabled = false
-                        onBackPressedDispatcher.onBackPressed()
+                        val now = System.currentTimeMillis()
+                        if (now - lastBackPressMs < 2000L) {
+                            finish()
+                        } else {
+                            lastBackPressMs = now
+                            Toast.makeText(
+                                this@MainActivity,
+                                "Çıkmak için tekrar geri tuşuna basın",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
                     }
                 }
             }

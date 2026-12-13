@@ -1,4 +1,4 @@
-const CACHE_NAME = 'canlipiyasa-cache-v1';
+const CACHE_NAME = 'makrovis-cache-v3';
 const ASSETS = ['/', '/index.html', '/logo.png', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
