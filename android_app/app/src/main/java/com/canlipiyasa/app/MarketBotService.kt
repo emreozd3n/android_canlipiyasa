@@ -682,6 +682,14 @@ class MarketBotService(private val context: Context) {
         }
     }
 
+    private fun awaitVoidFuture(future: Future<*>, timeoutSec: Long) {
+        try {
+            future.get(timeoutSec, TimeUnit.SECONDS)
+        } catch (_: Exception) {
+            try { future.cancel(true) } catch (_: Exception) {}
+        }
+    }
+
     private fun syncAllSources() {
         if (!isSyncing.compareAndSet(false, true)) return
         try {
@@ -767,13 +775,13 @@ class MarketBotService(private val context: Context) {
             }
         }
 
-        val tvMap = awaitFutureSafely(tvFuture, 7, emptyMap())
-        val dovizMap = awaitFutureSafely(dovizFuture, 7, emptyMap())
-        val cmcMap = awaitFutureSafely(cmcFuture, 7, emptyMap())
-        val okxMap = awaitFutureSafely(okxFuture, 7, emptyMap())
-        val truncgilData = awaitFutureSafely(truncgilFuture, 7, null)
+        val tvMap: Map<String, JSONObject> = awaitFutureSafely(tvFuture, 7L, emptyMap())
+        val dovizMap: Map<String, JSONObject> = awaitFutureSafely(dovizFuture, 7L, emptyMap())
+        val cmcMap: Map<String, Pair<Double, Double>> = awaitFutureSafely(cmcFuture, 7L, emptyMap())
+        val okxMap: Map<String, JSONObject> = awaitFutureSafely(okxFuture, 7L, emptyMap())
+        val truncgilData: JSONObject? = awaitFutureSafely<JSONObject?>(truncgilFuture, 7L, null)
         for (f in yahooFutures) {
-            awaitFutureSafely(f, 7, Unit)
+            awaitVoidFuture(f, 7L)
         }
 
         // Birleştir ve quotesMap'e işle (Hata durumunda önceki geçerli fiyatı ASLA 0 yapma!)
