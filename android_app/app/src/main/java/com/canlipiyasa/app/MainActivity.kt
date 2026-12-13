@@ -156,14 +156,23 @@ class MainActivity : AppCompatActivity() {
             domStorageEnabled = true
             databaseEnabled = true
             cacheMode = WebSettings.LOAD_DEFAULT
-            allowFileAccess = true
-            allowContentAccess = true
+            allowFileAccess = false
+            allowContentAccess = false
             mediaPlaybackRequiresUserGesture = false
         }
 
         webView.addJavascriptInterface(AndroidBridge(), "AndroidBridge")
 
         webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: WebResourceRequest?
+            ): Boolean {
+                val host = request?.url?.host ?: return true
+                // AndroidBridge güvenliği: WebView içinde yalnızca sanal uygulama origin'ine izin ver
+                return host != VIRTUAL_HOST
+            }
+
             override fun shouldInterceptRequest(
                 view: WebView?,
                 request: WebResourceRequest?
@@ -178,14 +187,15 @@ class MainActivity : AppCompatActivity() {
                 // 1. Cihaz içi yerleşik veri botu API uç noktaları
                 if (path == "/api/market") {
                     val force = uri.getQueryParameter("force") == "1"
-                    val jsonBytes = marketBot.getMarketJson(force).toByteArray(Charsets.UTF_8)
+                    val slim = uri.getQueryParameter("slim") == "1"
+                    val jsonBytes = marketBot.getMarketJson(force, slim).toByteArray(Charsets.UTF_8)
                     return WebResourceResponse(
                         "application/json",
                         "UTF-8",
                         200,
                         "OK",
                         mapOf(
-                            "Access-Control-Allow-Origin" to "*",
+                            "Access-Control-Allow-Origin" to "https://$VIRTUAL_HOST",
                             "Cache-Control" to "no-store"
                         ),
                         ByteArrayInputStream(jsonBytes)
@@ -224,8 +234,18 @@ class MainActivity : AppCompatActivity() {
                     )
                 }
 
-                // 2. Statik uygulama dosyaları (index.html, logo.png, manifest.json vb.)
+                // 2. Statik uygulama dosyaları (Path Traversal korumalı)
                 val assetRelPath = if (path == "/" || path.isEmpty()) "index.html" else path.trimStart('/')
+                if (assetRelPath.contains("..") || assetRelPath.contains("\\") || assetRelPath.startsWith("/")) {
+                    return WebResourceResponse(
+                        "text/plain",
+                        "UTF-8",
+                        403,
+                        "Forbidden",
+                        emptyMap(),
+                        ByteArrayInputStream("Forbidden".toByteArray(Charsets.UTF_8))
+                    )
+                }
                 return try {
                     val stream = assets.open("public/$assetRelPath")
                     val mime = guessMimeType(assetRelPath)

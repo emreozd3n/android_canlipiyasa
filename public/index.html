@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Makrovis — Reklamsız Anlık Piyasa Takip</title>
-  <link rel="icon" type="image/png" href="/logo.png?v=3" />
-  <link rel="apple-touch-icon" href="/logo.png?v=3" />
+  <link rel="icon" type="image/png" href="/logo.png?v=4" />
+  <link rel="apple-touch-icon" href="/logo.png?v=4" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#0A0B0E" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -2102,7 +2102,7 @@
     <header class="app-header">
       <div class="brand-group">
         <div class="brand-logo">
-          <img src="/logo.png?v=3" alt="Makrovis Logo" />
+          <img src="/logo.png?v=4" alt="Makrovis Logo" />
         </div>
         <div class="brand-titles">
           <h1>Makrovis</h1>
@@ -2421,7 +2421,7 @@
                 </div>
                 <div class="settings-row-text">
                   <span class="settings-row-title">Hakkımızda</span>
-                  <span class="settings-row-sub">Makrovis v3.0 • Reklamsız finans takibi</span>
+                  <span class="settings-row-sub">Makrovis v4.0 • Reklamsız finans takibi</span>
                 </div>
               </div>
               <span class="settings-chevron">›</span>
@@ -2574,10 +2574,10 @@
         <div class="sheet-body" id="settingsSub_about" style="display:none;">
           <div class="info-article">
             <div style="display:flex; align-items:center; gap:10px;">
-              <img src="/logo.png?v=3" alt="Makrovis Logo" style="width:40px; height:40px; object-fit:contain;" />
+              <img src="/logo.png?v=4" alt="Makrovis Logo" style="width:40px; height:40px; object-fit:contain;" />
               <div>
                 <h3>Makrovis</h3>
-                <span style="font-size:11px; color:var(--text-muted);">Sürüm 3.0 • %100 Reklamsız</span>
+                <span style="font-size:11px; color:var(--text-muted);">Sürüm 4.0 • %100 Reklamsız</span>
               </div>
             </div>
             <p>
@@ -2609,7 +2609,7 @@
             <div class="manage-item">
               <div class="manage-item-left">
                 <div class="manage-item-title">Uygulama Sürümü</div>
-                <div class="manage-item-sub">Makrovis Android v3.0</div>
+                <div class="manage-item-sub">Makrovis Android v4.0</div>
               </div>
             </div>
           </div>
@@ -2788,6 +2788,17 @@
       'midnight-blue': 'Gece Mavisi',
       'terminal-gold': 'Altın Terminal'
     };
+
+    // XSS Güvenlik Zırhı: Kullanıcı girdileri ve dış API metinlerini HTML enjeksiyonuna karşı temizle
+    function escapeHtml(val) {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
 
     let catalog = [];
     let quotes = {};
@@ -2968,13 +2979,29 @@
       return await pr.json();
     }
 
+    let isFetchingMarket = false;
+
+    async function fetchWithTimeout(url, timeoutMs = 6500) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
     async function requestMarketPayload(force = false) {
+      const hasCatalog = Array.isArray(catalog) && catalog.length > 0;
       if (window.AndroidBridge && typeof window.AndroidBridge.getMarketJson === 'function') {
         const raw = window.AndroidBridge.getMarketJson(force ? '1' : '0');
         return JSON.parse(raw);
       }
-      const url = force ? '/api/market?force=1' : '/api/market';
-      const res = await fetch(url);
+      const params = [];
+      if (force) params.push('force=1');
+      if (hasCatalog && !force) params.push('slim=1');
+      const url = params.length > 0 ? `/api/market?${params.join('&')}` : '/api/market';
+      const res = await fetchWithTimeout(url, 6500);
       return await res.json();
     }
 
@@ -2983,16 +3010,20 @@
         const raw = window.AndroidBridge.getHistoryJson(id);
         return JSON.parse(raw);
       }
-      const res = await fetch(`/api/history?id=${encodeURIComponent(id)}`);
+      const res = await fetchWithTimeout(`/api/history?id=${encodeURIComponent(id)}`, 8500);
       return await res.json();
     }
 
     async function fetchMarketFromBot(force = false) {
+      if (isFetchingMarket && !force) return;
+      isFetchingMarket = true;
       try {
         const data = await requestMarketPayload(force);
         if (!data.ok) return;
 
-        catalog = data.catalog || [];
+        if (Array.isArray(data.catalog) && data.catalog.length > 0) {
+          catalog = data.catalog;
+        }
         quotes = data.quotes || {};
 
         // İlk kez yükleniyorsa kullanıcının takip listesini başlat
@@ -3048,6 +3079,8 @@
         }
       } catch (err) {
         document.getElementById('toolbarSyncText').textContent = 'Veri Durumu: Bağlantı bekleniyor...';
+      } finally {
+        isFetchingMarket = false;
       }
     }
 
@@ -3538,7 +3571,7 @@
         if (isCustomList && activeUserList) {
           container.innerHTML = `
             <div class="empty-watchlist">
-              <h3>⭐ "${activeUserList.name}" listesi henüz boş</h3>
+              <h3>⭐ "${escapeHtml(activeUserList.name)}" listesi henüz boş</h3>
               <p>Tümü veya herhangi bir kategori sekmesinde enstrümanları <strong>sağa kaydırıp ⭐ Yıldız</strong> butonuna basarak bu listeye ekleyebilirsiniz.</p>
               <button class="icon-btn primary-action" style="margin:0 auto;" onclick="selectCategory('ALL')">Piyasalara Dön</button>
             </div>
@@ -4302,27 +4335,27 @@
           }
 
           return `
-            <div class="cal-row imp-${ev.importance}">
+            <div class="cal-row imp-${Number(ev.importance) || 1}">
               <div class="cal-row-top">
                 <div class="cal-row-meta">
-                  <span class="cal-time-badge">${timeStr}</span>
-                  <span>${cInfo.flag} ${ev.countryName || cInfo.name}</span>
+                  <span class="cal-time-badge">${escapeHtml(timeStr)}</span>
+                  <span>${cInfo.flag} ${escapeHtml(ev.countryName || cInfo.name)}</span>
                 </div>
-                <span class="cal-stars imp-${ev.importance}" title="Önem Derecesi: ${ev.importance}/3">${stars}</span>
+                <span class="cal-stars imp-${Number(ev.importance) || 1}" title="Önem Derecesi: ${Number(ev.importance) || 1}/3">${stars}</span>
               </div>
-              <div class="cal-row-title">${ev.title}</div>
+              <div class="cal-row-title">${escapeHtml(ev.title)}</div>
               <div class="cal-row-nums">
                 <div class="cal-num-cell">
                   <span class="cal-num-lbl">Gerç:</span>
-                  <span class="cal-num-val" style="color:${actualColor};">${actStr}</span>
+                  <span class="cal-num-val" style="color:${actualColor};">${escapeHtml(actStr)}</span>
                 </div>
                 <div class="cal-num-cell">
                   <span class="cal-num-lbl">Bekl:</span>
-                  <span class="cal-num-val">${fcStr}</span>
+                  <span class="cal-num-val">${escapeHtml(fcStr)}</span>
                 </div>
                 <div class="cal-num-cell">
                   <span class="cal-num-lbl">Önc:</span>
-                  <span class="cal-num-val" style="color:var(--text-secondary);">${prevStr}</span>
+                  <span class="cal-num-val" style="color:var(--text-secondary);">${escapeHtml(prevStr)}</span>
                 </div>
               </div>
             </div>
@@ -4465,9 +4498,9 @@
       container.innerHTML = userLists.map(l => {
         const checked = l.items.includes(currentPickerInstrumentId);
         return `
-          <div class="list-pick-row ${checked ? 'checked' : ''}" onclick="toggleInstrumentInUserList('${l.id}', '${currentPickerInstrumentId}')">
+          <div class="list-pick-row ${checked ? 'checked' : ''}" onclick="toggleInstrumentInUserList('${escapeHtml(l.id)}', '${escapeHtml(currentPickerInstrumentId)}')">
             <div style="display:flex; flex-direction:column; gap:2px;">
-              <span style="font-size:13px; font-weight:700;">⭐ ${l.name}</span>
+              <span style="font-size:13px; font-weight:700;">⭐ ${escapeHtml(l.name)}</span>
               <span style="font-size:10.5px; color:var(--text-secondary);">${l.items.length} enstrüman</span>
             </div>
             <span class="list-check-box">${checked ? '✓' : ''}</span>
@@ -4966,14 +4999,14 @@
                 </div>
                 <div class="manage-item-left">
                   <div class="manage-item-title">
-                    <span>⭐ ${l.name}</span>
+                    <span>⭐ ${escapeHtml(l.name)}</span>
                     ${isActive ? '<span class="feed-badge delayed" style="font-size:8.5px;">SEÇİLİ</span>' : ''}
                   </div>
                   <div class="manage-item-sub">${l.items.length} enstrüman ekli</div>
                 </div>
               </div>
               <div class="manage-actions" onclick="event.stopPropagation()">
-                <button class="order-btn" title="Liste Adını Düzenle" onclick="startEditUserList('${l.id}')">✎</button>
+                <button class="order-btn" title="Liste Adını Düzenle" onclick="startEditUserList('${escapeHtml(l.id)}')">✎</button>
               </div>
             </div>
           </div>
@@ -4990,7 +5023,7 @@
 
       if (itemsHeader) {
         itemsHeader.innerHTML = `
-          <span style="font-size:12px; font-weight:700; color:var(--text-secondary);">⭐ ${activeList.name} (${activeList.items.length})</span>
+          <span style="font-size:12px; font-weight:700; color:var(--text-secondary);">⭐ ${escapeHtml(activeList.name)} (${activeList.items.length})</span>
           <span style="font-size:10.5px; color:var(--text-muted);">Piyasalarda sağa kaydırarak ekleyebilirsiniz</span>
         `;
       }
@@ -5041,12 +5074,12 @@
 
       container.innerHTML = userLists.map(l => `
         <div class="manage-item">
-          <div class="manage-item-left" style="cursor:pointer;" onclick="activeUserListId='${l.id}'; openSheet('listsSheet')">
-            <div class="manage-item-title">⭐ ${l.name}</div>
+          <div class="manage-item-left" style="cursor:pointer;" onclick="activeUserListId='${escapeHtml(l.id)}'; openSheet('listsSheet')">
+            <div class="manage-item-title">⭐ ${escapeHtml(l.name)}</div>
             <div class="manage-item-sub">${l.items.length} enstrüman ekli • Görüntülemek için dokunun</div>
           </div>
           <div class="manage-actions">
-            ${userLists.length > 1 ? `<button class="toggle-btn added" onclick="deleteUserList('${l.id}')">Sil</button>` : ''}
+            ${userLists.length > 1 ? `<button class="toggle-btn added" onclick="deleteUserList('${escapeHtml(l.id)}')">Sil</button>` : ''}
           </div>
         </div>
       `).join('');
@@ -5179,11 +5212,11 @@
                 <span>${getOpSymbol(a.op)} ${formatNumber(a.target, a.decimals)} ${a.unit}</span>
                 ${a.triggered ? '<span class="feed-badge delayed">TETİKLENDİ</span>' : '<span class="feed-badge live">AKTİF</span>'}
               </div>
-              <div class="manage-item-sub">${a.name} (${a.code})</div>
+              <div class="manage-item-sub">${escapeHtml(a.name)} (${escapeHtml(a.code)})</div>
             </div>
             <div class="manage-actions">
-              ${a.triggered ? `<button class="toggle-btn not-added" onclick="reactivatePriceAlert('${a.id}')">Yenile</button>` : ''}
-              <button class="toggle-btn added" onclick="deletePriceAlert('${a.id}')">Sil</button>
+              ${a.triggered ? `<button class="toggle-btn not-added" onclick="reactivatePriceAlert('${escapeHtml(a.id)}')">Yenile</button>` : ''}
+              <button class="toggle-btn added" onclick="deletePriceAlert('${escapeHtml(a.id)}')">Sil</button>
             </div>
           </div>
         `).join('');
@@ -5207,7 +5240,7 @@
           <div class="manage-item">
             <div class="manage-item-left">
               <div class="manage-item-title">
-                <span>${a.name}</span>
+                <span>${escapeHtml(a.name)}</span>
                 <span style="font-family:'JetBrains Mono',monospace; color:var(--accent);">${getOpSymbol(a.op)} ${formatNumber(a.target, a.decimals)}</span>
               </div>
               <div class="manage-item-sub">
@@ -5215,8 +5248,8 @@
               </div>
             </div>
             <div class="manage-actions">
-              ${a.triggered ? `<button class="toggle-btn not-added" onclick="reactivatePriceAlert('${a.id}')">Yenile</button>` : ''}
-              <button class="toggle-btn added" onclick="deletePriceAlert('${a.id}')">Sil</button>
+              ${a.triggered ? `<button class="toggle-btn not-added" onclick="reactivatePriceAlert('${escapeHtml(a.id)}')">Yenile</button>` : ''}
+              <button class="toggle-btn added" onclick="deletePriceAlert('${escapeHtml(a.id)}')">Sil</button>
             </div>
           </div>
         `;
@@ -5426,8 +5459,17 @@
 
     fetchMarketFromBot(false);
     setInterval(() => {
-      fetchMarketFromBot(false);
+      // Pil & CPU Koruması: Ekran kapalı veya uygulama arka plandayken gereksiz DOM/ağ yükü oluşturma
+      if (!document.hidden) {
+        fetchMarketFromBot(false);
+      }
     }, 4000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        fetchMarketFromBot(false);
+      }
+    });
   </script>
 </body>
 </html>

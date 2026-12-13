@@ -18,8 +18,10 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.Future
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.regex.Pattern
 import kotlin.math.abs
 import kotlin.math.max
@@ -47,6 +49,7 @@ class MarketBotService(private val context: Context) {
     private val scheduler: ScheduledExecutorService = Executors.newSingleThreadScheduledExecutor()
     private val networkPool: ExecutorService = Executors.newFixedThreadPool(10)
     private val firstSyncLatch = CountDownLatch(1)
+    private val isSyncing = AtomicBoolean(false)
 
     @Volatile private var fetchCount = 0
     @Volatile private var lastFetchTimeIso: String = ""
@@ -56,6 +59,8 @@ class MarketBotService(private val context: Context) {
     @Volatile private var okxOk = false
     @Volatile private var truncgilOk = false
     @Volatile private var yahooOk = false
+    @Volatile private var cachedFullMarketJson: String = ""
+    @Volatile private var cachedSlimMarketJson: String = ""
 
     // v3: Fiyat Alarmı Motoru (Android Bildirim Çubuğu Desteği)
     var onAlertTriggered: ((title: String, body: String, notifId: Int) -> Unit)? = null
@@ -102,7 +107,7 @@ class MarketBotService(private val context: Context) {
         networkPool.shutdownNow()
     }
 
-    fun getMarketJson(force: Boolean): String {
+    fun getMarketJson(force: Boolean, slim: Boolean = false): String {
         if (fetchCount == 0) {
             try {
                 firstSyncLatch.await(4500, TimeUnit.MILLISECONDS)
@@ -113,6 +118,14 @@ class MarketBotService(private val context: Context) {
             } catch (_: Exception) {}
         }
 
+        val cached = if (slim) cachedSlimMarketJson else cachedFullMarketJson
+        if (cached.isNotEmpty()) {
+            return cached
+        }
+        return buildMarketJsonSnapshot(includeCatalog = !slim)
+    }
+
+    private fun buildMarketJsonSnapshot(includeCatalog: Boolean): String {
         val root = JSONObject()
         root.put("ok", true)
         root.put("serverTime", nowIsoString())
@@ -129,7 +142,9 @@ class MarketBotService(private val context: Context) {
         sources.put("yahoo", JSONObject().put("ok", yahooOk).put("lastSync", lastFetchTimeIso))
         root.put("sources", sources)
 
-        root.put("catalog", catalogArray)
+        if (includeCatalog) {
+            root.put("catalog", catalogArray)
+        }
 
         val quotesObj = JSONObject()
         for ((k, v) in quotesMap) {
@@ -143,6 +158,11 @@ class MarketBotService(private val context: Context) {
             root.put("triggeredAlertIds", trigArr)
         }
         return root.toString()
+    }
+
+    private fun refreshCachedMarketPayloads() {
+        cachedFullMarketJson = buildMarketJsonSnapshot(includeCatalog = true)
+        cachedSlimMarketJson = buildMarketJsonSnapshot(includeCatalog = false)
     }
 
     fun syncAlertsFromJson(alertsJson: String) {
@@ -216,6 +236,7 @@ class MarketBotService(private val context: Context) {
                     changed = true
                     val alertId = a.optString("id", "")
                     if (alertId.isNotEmpty() && !triggeredAlertIds.contains(alertId)) {
+                        if (triggeredAlertIds.size >= 100) triggeredAlertIds.removeAt(0)
                         triggeredAlertIds.add(alertId)
                     }
                     val name = a.optString("name", instId)
@@ -265,6 +286,9 @@ class MarketBotService(private val context: Context) {
 
         return try {
             val ranges = buildHistoryForInstrument(quote)
+            if (historyCache.size > 45) {
+                historyCache.clear()
+            }
             historyCache[id] = Pair(now, ranges)
             root.put("ok", true)
             root.put("id", id)
@@ -321,6 +345,7 @@ class MarketBotService(private val context: Context) {
                         for (i in chunk.indices) {
                             val polished = polishTurkishFinanceTitle(lines[i])
                             if (polished.isNotEmpty()) {
+                                if (trTitleCache.size > 1500) trTitleCache.clear()
                                 trTitleCache[chunk[i]] = polished
                             }
                         }
@@ -648,7 +673,25 @@ class MarketBotService(private val context: Context) {
         return map
     }
 
+    private fun <T> awaitFutureSafely(future: Future<T>, timeoutSec: Long, fallback: T): T {
+        return try {
+            future.get(timeoutSec, TimeUnit.SECONDS)
+        } catch (_: Exception) {
+            try { future.cancel(true) } catch (_: Exception) {}
+            fallback
+        }
+    }
+
     private fun syncAllSources() {
+        if (!isSyncing.compareAndSet(false, true)) return
+        try {
+            syncAllSourcesInternal()
+        } finally {
+            isSyncing.set(false)
+        }
+    }
+
+    private fun syncAllSourcesInternal() {
         val nowIso = nowIsoString()
 
         // 1. TradingView Global Scanner (tek POST ile ~115 enstrüman)
@@ -724,13 +767,13 @@ class MarketBotService(private val context: Context) {
             }
         }
 
-        val tvMap = try { tvFuture.get(7, TimeUnit.SECONDS) } catch (_: Exception) { emptyMap<String, JSONObject>() }
-        val dovizMap = try { dovizFuture.get(7, TimeUnit.SECONDS) } catch (_: Exception) { emptyMap<String, JSONObject>() }
-        val cmcMap = try { cmcFuture.get(7, TimeUnit.SECONDS) } catch (_: Exception) { emptyMap<String, Pair<Double, Double>>() }
-        val okxMap = try { okxFuture.get(7, TimeUnit.SECONDS) } catch (_: Exception) { emptyMap<String, JSONObject>() }
-        val truncgilData = try { truncgilFuture.get(7, TimeUnit.SECONDS) } catch (_: Exception) { null }
+        val tvMap = awaitFutureSafely(tvFuture, 7, emptyMap())
+        val dovizMap = awaitFutureSafely(dovizFuture, 7, emptyMap())
+        val cmcMap = awaitFutureSafely(cmcFuture, 7, emptyMap())
+        val okxMap = awaitFutureSafely(okxFuture, 7, emptyMap())
+        val truncgilData = awaitFutureSafely(truncgilFuture, 7, null)
         for (f in yahooFutures) {
-            try { f.get(7, TimeUnit.SECONDS) } catch (_: Exception) {}
+            awaitFutureSafely(f, 7, Unit)
         }
 
         // Birleştir ve quotesMap'e işle (Hata durumunda önceki geçerli fiyatı ASLA 0 yapma!)
@@ -1020,6 +1063,7 @@ class MarketBotService(private val context: Context) {
         lastFetchTimeIso = nowIso
         fetchCount += 1
         checkPriceAlerts()
+        refreshCachedMarketPayloads()
     }
 
     private fun fetchTradingViewBatch(): Map<String, JSONObject> {

@@ -11,6 +11,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const PORT = process.env.PORT || 3080;
 
@@ -3142,10 +3143,47 @@ const MIME_TYPES = {
   '.ico': 'image/x-icon'
 };
 
+const PUBLIC_ROOT = path.resolve(__dirname, 'public');
+
+// Önceden serileştirilmiş & Gzip'lenmiş yüksek hızlı /api/market önbelleği
+let marketPayloadCache = {
+  fetchCount: -1,
+  fullRaw: null,
+  fullGzip: null,
+  slimRaw: null,
+  slimGzip: null
+};
+
+function sendBufferWithGzip(req, res, statusCode, contentType, rawBuffer, preGzippedBuffer = null) {
+  const acceptEnc = req.headers['accept-encoding'] || '';
+  const headers = {
+    'Content-Type': contentType,
+    'Vary': 'Accept-Encoding'
+  };
+  if (acceptEnc.includes('gzip') && rawBuffer.length > 512) {
+    const gz = preGzippedBuffer || zlib.gzipSync(rawBuffer, { level: 6 });
+    headers['Content-Encoding'] = 'gzip';
+    res.writeHead(statusCode, headers);
+    res.end(gz);
+    return;
+  }
+  res.writeHead(statusCode, headers);
+  res.end(rawBuffer);
+}
+
+function sendJsonResponse(req, res, statusCode, obj) {
+  const buf = Buffer.from(JSON.stringify(obj), 'utf8');
+  sendBufferWithGzip(req, res, statusCode, 'application/json; charset=utf-8', buf);
+}
+
 const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
+  res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=()');
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -3153,45 +3191,67 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
-  const parsedUrl = new URL(req.url, `http://localhost:${PORT}`);
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    res.writeHead(405, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Method Not Allowed');
+    return;
+  }
+
+  let parsedUrl;
+  try {
+    parsedUrl = new URL(req.url, `http://localhost:${PORT}`);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Bad Request');
+    return;
+  }
 
   if (parsedUrl.pathname === '/api/market') {
     if (parsedUrl.searchParams.get('force') === '1') {
       await syncMarketData().catch(() => {});
     }
-    res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-    res.end(JSON.stringify({
-      ok: true,
-      serverTime: new Date().toISOString(),
-      botStatus: marketState.botStatus,
-      lastFetchTime: marketState.lastFetchTime,
-      fetchCount: marketState.fetchCount,
-      sources: marketState.sources,
-      catalog: INSTRUMENT_CATALOG,
-      quotes: marketState.quotes
-    }));
+    const slim = parsedUrl.searchParams.get('slim') === '1';
+    if (marketPayloadCache.fetchCount !== marketState.fetchCount || !marketPayloadCache.fullRaw) {
+      const base = {
+        ok: true,
+        serverTime: new Date().toISOString(),
+        botStatus: marketState.botStatus,
+        lastFetchTime: marketState.lastFetchTime,
+        fetchCount: marketState.fetchCount,
+        sources: marketState.sources,
+        quotes: marketState.quotes
+      };
+      const slimBuf = Buffer.from(JSON.stringify(base), 'utf8');
+      const fullBuf = Buffer.from(JSON.stringify({ ...base, catalog: INSTRUMENT_CATALOG }), 'utf8');
+      marketPayloadCache = {
+        fetchCount: marketState.fetchCount,
+        fullRaw: fullBuf,
+        fullGzip: zlib.gzipSync(fullBuf, { level: 6 }),
+        slimRaw: slimBuf,
+        slimGzip: zlib.gzipSync(slimBuf, { level: 6 })
+      };
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    if (slim) {
+      sendBufferWithGzip(req, res, 200, 'application/json; charset=utf-8', marketPayloadCache.slimRaw, marketPayloadCache.slimGzip);
+    } else {
+      sendBufferWithGzip(req, res, 200, 'application/json; charset=utf-8', marketPayloadCache.fullRaw, marketPayloadCache.fullGzip);
+    }
     return;
   }
 
   // API: Enstrüman Tarihsel Getiri ve Grafik Serisi (1D, 1W, 1M, 6M, YTD, 1Y)
   if (parsedUrl.pathname === '/api/history') {
     const id = parsedUrl.searchParams.get('id');
-    if (!id || !marketState.quotes[id]) {
-      res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: false, error: 'Geçersiz enstrüman ID' }));
+    if (!id || !Object.prototype.hasOwnProperty.call(marketState.quotes, id)) {
+      sendJsonResponse(req, res, 400, { ok: false, error: 'Geçersiz enstrüman ID' });
       return;
     }
     try {
       const history = await getInstrumentHistory(id);
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({
-        ok: true,
-        id,
-        ranges: history
-      }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: false, error: err.message }));
+      sendJsonResponse(req, res, 200, { ok: true, id, ranges: history });
+    } catch {
+      sendJsonResponse(req, res, 500, { ok: false, error: 'Tarihsel veri alınamadı' });
     }
     return;
   }
@@ -3201,22 +3261,39 @@ const server = http.createServer(async (req, res) => {
     const force = parsedUrl.searchParams.get('force') === '1';
     try {
       const events = await fetchEconomicCalendar(force);
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({
+      sendJsonResponse(req, res, 200, {
         ok: true,
         updatedAt: new Date(calendarCache.fetchedAt || Date.now()).toISOString(),
         events
-      }));
-    } catch (err) {
-      res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-      res.end(JSON.stringify({ ok: false, error: err.message, events: calendarCache.events || [] }));
+      });
+    } catch {
+      sendJsonResponse(req, res, 500, { ok: false, error: 'Takvim verisi alınamadı', events: calendarCache.events || [] });
     }
     return;
   }
 
-  let filePath = parsedUrl.pathname === '/' ? '/index.html' : parsedUrl.pathname;
-  const safePath = path.normalize(filePath).replace(/^(\.\.[\/\\])+/, '');
-  const fullPath = path.join(__dirname, 'public', safePath);
+  let decodedPathname;
+  try {
+    decodedPathname = decodeURIComponent(parsedUrl.pathname === '/' ? '/index.html' : parsedUrl.pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('400 Geçersiz URL');
+    return;
+  }
+
+  if (decodedPathname.includes('\0')) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('403 Yasak');
+    return;
+  }
+
+  const relPath = decodedPathname.replace(/^[\/\\]+/, '');
+  const fullPath = path.resolve(PUBLIC_ROOT, relPath);
+  if (fullPath !== path.join(PUBLIC_ROOT, 'index.html') && !fullPath.startsWith(PUBLIC_ROOT + path.sep)) {
+    res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('403 Yasak');
+    return;
+  }
 
   fs.readFile(fullPath, (err, content) => {
     if (err) {
@@ -3225,11 +3302,17 @@ const server = http.createServer(async (req, res) => {
       return;
     }
     const ext = path.extname(fullPath).toLowerCase();
-    res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
-    res.end(content);
+    const mime = MIME_TYPES[ext] || 'application/octet-stream';
+    const isCompressible = ext === '.html' || ext === '.js' || ext === '.css' || ext === '.json' || ext === '.svg';
+    if (isCompressible) {
+      sendBufferWithGzip(req, res, 200, mime, content);
+    } else {
+      res.writeHead(200, { 'Content-Type': mime });
+      res.end(content);
+    }
   });
 });
 
 server.listen(PORT, () => {
-  console.log(`CanliPiyasa Bot & Prototype Server calisiyor: http://localhost:${PORT}`);
+  console.log(`Makrovis Server calisiyor: http://localhost:${PORT}`);
 });
