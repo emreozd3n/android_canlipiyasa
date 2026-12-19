@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Makrovis — Reklamsız Anlık Piyasa Takip</title>
-  <link rel="icon" type="image/png" href="/logo.png?v=4" />
-  <link rel="apple-touch-icon" href="/logo.png?v=4" />
+  <link rel="icon" type="image/png" href="/logo.png?v=5" />
+  <link rel="apple-touch-icon" href="/logo.png?v=5" />
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#0A0B0E" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -577,7 +577,17 @@
       opacity: 1 !important;
     }
 
-    /* Sürükleme sırasında diğer kartları hafifçe geriye iterek yükseklik kontrastını güçlendir */
+    /* Sürükleme sırasında diğer kartları hafifçe geriye iterek yükseklik kontrastını güçlendir + Android dokunmatik kaydırma kilidi */
+    .is-reordering-list {
+      touch-action: none !important;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .is-reordering-list .swipe-row {
+      touch-action: none !important;
+    }
+
     .is-reordering-list .swipe-row:not(.drop-target-slot) {
       opacity: 0.92;
       transition: opacity 160ms ease;
@@ -2102,7 +2112,7 @@
     <header class="app-header">
       <div class="brand-group">
         <div class="brand-logo">
-          <img src="/logo.png?v=4" alt="Makrovis Logo" />
+          <img src="/logo.png?v=5" alt="Makrovis Logo" />
         </div>
         <div class="brand-titles">
           <h1>Makrovis</h1>
@@ -2421,7 +2431,7 @@
                 </div>
                 <div class="settings-row-text">
                   <span class="settings-row-title">Hakkımızda</span>
-                  <span class="settings-row-sub">Makrovis v4.0 • Reklamsız finans takibi</span>
+                  <span class="settings-row-sub">Makrovis v5.0 • Reklamsız finans takibi</span>
                 </div>
               </div>
               <span class="settings-chevron">›</span>
@@ -2574,10 +2584,10 @@
         <div class="sheet-body" id="settingsSub_about" style="display:none;">
           <div class="info-article">
             <div style="display:flex; align-items:center; gap:10px;">
-              <img src="/logo.png?v=4" alt="Makrovis Logo" style="width:40px; height:40px; object-fit:contain;" />
+              <img src="/logo.png?v=5" alt="Makrovis Logo" style="width:40px; height:40px; object-fit:contain;" />
               <div>
                 <h3>Makrovis</h3>
-                <span style="font-size:11px; color:var(--text-muted);">Sürüm 4.0 • %100 Reklamsız</span>
+                <span style="font-size:11px; color:var(--text-muted);">Sürüm 5.0 • %100 Reklamsız</span>
               </div>
             </div>
             <p>
@@ -2585,9 +2595,6 @@
             </p>
             <p>
               Gereksiz bildirimler, rahatsız edici reklamlar ve karmaşık menüler olmadan yalnızca finansal verilere odaklanan modern bir mobil terminal deneyimi sunar.
-            </p>
-            <p style="font-size:11px; color:var(--text-muted);">
-              * Bu bölüm geçici tanıtım metnidir; dilediğiniz zaman kurumsal bilgilerinizle güncellenebilir.
             </p>
           </div>
         </div>
@@ -2609,7 +2616,7 @@
             <div class="manage-item">
               <div class="manage-item-left">
                 <div class="manage-item-title">Uygulama Sürümü</div>
-                <div class="manage-item-sub">Makrovis Android v4.0</div>
+                <div class="manage-item-sub">Makrovis Android v5.0</div>
               </div>
             </div>
           </div>
@@ -3285,7 +3292,20 @@
       }
     }
 
-    function settleAndRemoveFloatingGhost(containerId, rowAttr, draggedId, cardSelector, cardAttr, stateObj) {
+    function moveRowNodeInPlace(containerId, rowAttr, draggedId, targetId, insertAfter) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      const draggedRow = container.querySelector(`.swipe-row[${rowAttr}="${draggedId}"]`);
+      const targetRow = container.querySelector(`.swipe-row[${rowAttr}="${targetId}"]`);
+      if (!draggedRow || !targetRow || draggedRow === targetRow) return;
+      if (insertAfter) {
+        targetRow.after(draggedRow);
+      } else {
+        targetRow.before(draggedRow);
+      }
+    }
+
+    function settleAndRemoveFloatingGhost(containerId, rowAttr, draggedId, cardSelector, cardAttr, stateObj, onSettled = null) {
       const ghost = stateObj.ghostEl;
       stateObj.ghostEl = null;
       const container = document.getElementById(containerId);
@@ -3303,12 +3323,14 @@
         setTimeout(() => {
           ghost.remove();
           slotRow.classList.remove('drop-target-slot');
+          if (typeof onSettled === 'function') onSettled();
           triggerDropSettle(cardSelector, cardAttr, draggedId);
         }, 190);
       } else {
         if (ghost) ghost.remove();
         if (slotRow) slotRow.classList.remove('drop-target-slot');
         cleanupAnyFloatingGhosts();
+        if (typeof onSettled === 'function') onSettled();
       }
     }
 
@@ -3429,14 +3451,16 @@
 
         if ((fromIdx < toIdx && event.clientY > midY - 4) ||
             (fromIdx > toIdx && event.clientY < midY + 4)) {
+          const movingDown = fromIdx < toIdx;
           animateFlipReorder('watchlistContainer', '.swipe-row[data-swipe-id]', 'data-swipe-id', dragState.draggedId, () => {
             activeArr.splice(fromIdx, 1);
             const newTargetIdx = activeArr.indexOf(targetId);
-            const insertIdx = fromIdx < toIdx ? newTargetIdx + 1 : newTargetIdx;
+            const insertIdx = movingDown ? newTargetIdx + 1 : newTargetIdx;
             activeArr.splice(insertIdx, 0, dragState.draggedId);
             if (selectedCategory.startsWith('LIST:')) saveUserLists();
             else saveWatchlist();
-            renderWatchlist();
+            // Android WebView dokunmatik akışını koparmamak için DOM'u innerHTML ile silmeden düğümü yerinde taşı
+            moveRowNodeInPlace('watchlistContainer', 'data-swipe-id', dragState.draggedId, targetId, movingDown);
           });
         }
         return;
@@ -3534,7 +3558,9 @@
         dragState.suppressClickUntil = Date.now() + 280;
         dragState.active = false;
         dragState.draggedId = null;
-        settleAndRemoveFloatingGhost('watchlistContainer', 'data-swipe-id', droppedId, '.quote-card', 'data-id', dragState);
+        settleAndRemoveFloatingGhost('watchlistContainer', 'data-swipe-id', droppedId, '.quote-card', 'data-id', dragState, () => {
+          renderWatchlist();
+        });
       } else {
         dragState.draggedId = null;
       }
@@ -3543,12 +3569,18 @@
     window.addEventListener('pointermove', onGlobalPointerMove, { passive: false });
     window.addEventListener('pointerup', onGlobalPointerUp);
     window.addEventListener('pointercancel', onGlobalPointerUp);
+    // Android WebView'da sürükleme sırasında tarayıcı dikey kaydırmasının dokunmayı kesmesini engelle
+    window.addEventListener('touchmove', (e) => {
+      if (dragState.active || listDragState.active) {
+        e.preventDefault();
+      }
+    }, { passive: false });
 
     function renderWatchlist() {
       const container = document.getElementById('watchlistContainer');
       if (!container) return;
-      // Kullanıcı şu an bir kartı yatay kaydırıyorsa DOM'u ezme
-      if (swipeState.swiping) return;
+      // Sürükleme veya yatay kaydırma aktifken DOM'u yeniden çizip Android dokunmatik akışını bozma
+      if (dragState.active || swipeState.swiping) return;
 
       let items = [];
       let isCustomList = false;
@@ -4741,13 +4773,14 @@
 
         if ((fromIdx < toIdx && event.clientY > midY - 4) ||
             (fromIdx > toIdx && event.clientY < midY + 4)) {
+          const movingDown = fromIdx < toIdx;
           animateFlipReorder('listsSheetTabsWrap', '.swipe-row[data-list-swipe]', 'data-list-swipe', listDragState.draggedId, () => {
             const [moved] = userLists.splice(fromIdx, 1);
             const newTargetIdx = userLists.findIndex(l => l.id === targetId);
-            const insertIdx = fromIdx < toIdx ? newTargetIdx + 1 : newTargetIdx;
+            const insertIdx = movingDown ? newTargetIdx + 1 : newTargetIdx;
             userLists.splice(insertIdx, 0, moved);
             saveUserLists();
-            renderListsSheet();
+            moveRowNodeInPlace('listsSheetTabsWrap', 'data-list-swipe', listDragState.draggedId, targetId, movingDown);
           });
         }
         return;
@@ -4842,7 +4875,9 @@
         listDragState.suppressClickUntil = Date.now() + 280;
         listDragState.active = false;
         listDragState.draggedId = null;
-        settleAndRemoveFloatingGhost('listsSheetTabsWrap', 'data-list-swipe', droppedListId, '.list-swipe-card', 'data-list-id', listDragState);
+        settleAndRemoveFloatingGhost('listsSheetTabsWrap', 'data-list-swipe', droppedListId, '.list-swipe-card', 'data-list-id', listDragState, () => {
+          renderListsSheet();
+        });
       } else {
         listDragState.draggedId = null;
       }
@@ -4943,7 +4978,7 @@
       const itemsContainer = document.getElementById('listsSheetItemsContainer');
       const subEl = document.getElementById('listsSheetSub');
       if (!tabsWrap || !itemsContainer) return;
-      if (listSwipeState.swiping) return;
+      if (listDragState.active || listSwipeState.swiping) return;
 
       if (!userLists.some(l => l.id === activeUserListId)) {
         activeUserListId = userLists[0]?.id || null;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'makrovis-cache-v4';
+const CACHE_NAME = 'makrovis-cache-v5';
 const ASSETS = ['/', '/index.html', '/logo.png', '/manifest.json'];
 
 self.addEventListener('install', (event) => {
